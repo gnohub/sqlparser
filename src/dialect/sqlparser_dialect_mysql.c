@@ -2398,13 +2398,6 @@ static sqlparser_status_t sqlparser_mysql_copy_string_literal(
 	return SQLPARSER_STATUS_PARSE_ERROR;
 }
 
-static int sqlparser_mysql_is_n_string_literal(const char *text)
-{
-	return text != NULL &&
-		(text[0] == 'n' || text[0] == 'N') &&
-		text[1] == '\'';
-}
-
 static int sqlparser_mysql_is_dash_comment_start(const char *sql, size_t index)
 {
 	unsigned char next;
@@ -2415,29 +2408,6 @@ static int sqlparser_mysql_is_dash_comment_start(const char *sql, size_t index)
 
 	next = (unsigned char)sql[index + 2U];
 	return next == 0U || isspace(next) || iscntrl(next);
-}
-
-static sqlparser_status_t sqlparser_mysql_copy_n_string_literal(
-	const char *input,
-	size_t *index,
-	sqlparser_mysql_buffer_t *out,
-	sqlparser_error_t *out_error)
-{
-	size_t literal_index;
-	sqlparser_status_t status;
-
-	if (!sqlparser_mysql_is_n_string_literal(input + *index)) {
-		sqlparser_error_set_message(out_error, SQLPARSER_STATUS_PARSE_ERROR, "invalid MySQL national string literal");
-		return SQLPARSER_STATUS_PARSE_ERROR;
-	}
-
-	literal_index = *index + 1U;
-	status = sqlparser_mysql_copy_string_literal(input, &literal_index, '\'', out, out_error);
-	if (status != SQLPARSER_STATUS_OK) {
-		return status;
-	}
-	*index = literal_index;
-	return SQLPARSER_STATUS_OK;
 }
 
 static sqlparser_status_t sqlparser_mysql_copy_backtick_identifier(
@@ -2531,6 +2501,7 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes(
 	index = 0U;
 	while (input_sql[index] != '\0') {
 		char c;
+		size_t prefix_length;
 
 		c = input_sql[index];
 		if (sqlparser_mysql_is_dash_comment_start(input_sql, index)) {
@@ -2567,13 +2538,17 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes(
 			status = sqlparser_mysql_buffer_append_raw_mem(
 				&out, input_sql + index, end - index, out_error);
 			if (status == SQLPARSER_STATUS_OK) index = end;
-		} else if (state != NULL && sqlparser_mysql_is_n_string_literal(input_sql + index)) {
+		} else if (state != NULL &&
+			   (c == 'N' || c == 'n' || c == '_') &&
+			   (index == 0U || !sqlparser_public_char_is_ident((unsigned char)input_sql[index - 1U])) &&
+			   (prefix_length = sqlparser_dialect_string_prefix_length(SQLPARSER_DIALECT_MYSQL, input_sql + index)) != 0U) {
 			size_t input_start;
 			size_t literal_start;
 
 			input_start = index;
 			literal_start = out.len;
-			status = sqlparser_mysql_copy_n_string_literal(input_sql, &index, &out, out_error);
+			index += prefix_length;
+			status = sqlparser_mysql_copy_string_literal(input_sql, &index, input_sql[index], &out, out_error);
 			if (status == SQLPARSER_STATUS_OK) {
 				status = sqlparser_mysql_finish_string_literal(
 					state,
@@ -2633,7 +2608,7 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes(
 				index++;
 			}
 		} else {
-			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN");
+			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN_");
 			status = sqlparser_mysql_buffer_append_mem(
 				&out, input_sql + index, end - index, out_error);
 			if (status == SQLPARSER_STATUS_OK) index = end;
@@ -10094,11 +10069,13 @@ static sqlparser_status_t sqlparser_mysql_rewrite_pg_quotes_to_backticks(
 						    sql + index,
 						    literal_end - index) == 0) {
 						surface_sql = literal->surface_sql;
-					} else if (literal->owner != NULL && literal->surface_sql != NULL &&
-						   (literal->surface_sql[0] == 'N' || literal->surface_sql[0] == 'n') &&
-						   (literal->surface_sql[1] == '\'' || literal->surface_sql[1] == '"')) {
+					} else if (literal->owner != NULL && literal->surface_sql != NULL) {
+						size_t prefix_length = sqlparser_dialect_string_prefix_length(
+							SQLPARSER_DIALECT_MYSQL, literal->surface_sql);
 						/* Preserve the character-set attribute, not the old contents. */
-						status = sqlparser_mysql_buffer_append_char(&out, 'N', out_error);
+						status = prefix_length == 1U ?
+							sqlparser_mysql_buffer_append_char(&out, 'N', out_error) :
+							sqlparser_mysql_buffer_append_mem(&out, literal->surface_sql, prefix_length, out_error);
 						if (status != SQLPARSER_STATUS_OK) {
 							sqlparser_mysql_buffer_release(&out);
 							return status;

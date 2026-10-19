@@ -409,20 +409,20 @@ static sqlparser_status_t sqlparser_oracle_store_national_literal(
 		SQLPARSER_STATUS_INVALID_ARGUMENT;
 }
 
-static int sqlparser_oracle_national_literal_matches(
+static const sqlparser_dialect_national_literal_t *sqlparser_oracle_national_literal_find(
 	const sqlparser_oracle_state_t *state,
 	size_t ordinal,
 	const char *sql,
 	size_t start,
 	size_t end)
 {
-	return state != NULL &&
-		sqlparser_dialect_national_literals_match(
+	return state != NULL ?
+		sqlparser_dialect_national_literals_find(
 			&state->national_literals,
 			ordinal,
 			sql,
 			start,
-			end);
+			end) : NULL;
 }
 
 static size_t sqlparser_oracle_identifier_token_end(const char *sql, size_t start)
@@ -899,10 +899,10 @@ static size_t sqlparser_oracle_q_quote_prefix_len(const char *text)
 	return 0U;
 }
 
-static int sqlparser_oracle_is_n_string_literal(const char *text)
+static int sqlparser_oracle_is_prefixed_string_literal(const char *text)
 {
 	return text != NULL &&
-		(text[0] == 'n' || text[0] == 'N') &&
+		(text[0] == 'n' || text[0] == 'N' || text[0] == 'u' || text[0] == 'U') &&
 		text[1] == '\'';
 }
 
@@ -998,7 +998,7 @@ static int sqlparser_oracle_copy_quoted_or_comment(
 	return 0;
 }
 
-static sqlparser_status_t sqlparser_oracle_copy_n_string_literal(
+static sqlparser_status_t sqlparser_oracle_copy_prefixed_string_literal(
 	const char *input,
 	size_t *index,
 	sqlparser_oracle_buffer_t *out,
@@ -1007,7 +1007,7 @@ static sqlparser_status_t sqlparser_oracle_copy_n_string_literal(
 	size_t literal_index;
 	int copied;
 
-	if (!sqlparser_oracle_is_n_string_literal(input + *index)) {
+	if (!sqlparser_oracle_is_prefixed_string_literal(input + *index)) {
 		sqlparser_error_set_message(out_error, SQLPARSER_STATUS_PARSE_ERROR, "invalid Oracle national string literal");
 		return SQLPARSER_STATUS_PARSE_ERROR;
 	}
@@ -3049,6 +3049,22 @@ static sqlparser_status_t sqlparser_oracle_preprocess_text_with_span_proof(
 	while (input_sql[index] != '\0') {
 		int copied;
 		size_t q_prefix_len;
+		size_t unicode_end;
+
+		unicode_end = (input_sql[index] == 'U' || input_sql[index] == 'u') ?
+			sqlparser_dialect_unicode_literal_end(input_sql, index) : index;
+		if (unicode_end > index) {
+			if (span_safe != NULL) *span_safe = 0;
+			status = sqlparser_oracle_buffer_append_mem(
+				&out, input_sql + index, unicode_end - index, out_error);
+			if (status != SQLPARSER_STATUS_OK) {
+				sqlparser_oracle_buffer_release(&out);
+				return status;
+			}
+			if (input_sql[index + 2U] == '\'') state->national_literals.literal_count++;
+			index = unicode_end;
+			continue;
+		}
 
 		/* Every one-byte step is observed. Every opaque jump below declines
 		 * the proof; only the fixed ASCII EXCEPT token may skip safe bytes. */
@@ -3081,22 +3097,25 @@ static sqlparser_status_t sqlparser_oracle_preprocess_text_with_span_proof(
 			continue;
 		}
 
-		if (sqlparser_oracle_is_n_string_literal(input_sql + index)) {
+		if (sqlparser_oracle_is_prefixed_string_literal(input_sql + index)) {
 			size_t literal_start;
+			int unicode_prefix = input_sql[index] == 'u' || input_sql[index] == 'U';
 
 			if (span_safe != NULL) *span_safe = 0;
 			literal_start = out.len;
-			status = sqlparser_oracle_copy_n_string_literal(input_sql, &index, &out, out_error);
+			status = sqlparser_oracle_copy_prefixed_string_literal(input_sql, &index, &out, out_error);
 			if (status != SQLPARSER_STATUS_OK) {
 				sqlparser_oracle_buffer_release(&out);
 				return status;
 			}
-			status = sqlparser_oracle_store_national_literal(
-				state,
-				out.data + literal_start,
-				out.len - literal_start,
-				state->national_literals.literal_count,
-				out_error);
+			status = unicode_prefix ?
+				sqlparser_dialect_national_literals_append_surface(
+					&state->national_literals, out.data + literal_start,
+					out.len - literal_start, "U", 1U,
+					state->national_literals.literal_count, out_error) :
+				sqlparser_oracle_store_national_literal(
+					state, out.data + literal_start, out.len - literal_start,
+					state->national_literals.literal_count, out_error);
 			if (status != SQLPARSER_STATUS_OK) {
 				sqlparser_oracle_buffer_release(&out);
 				return status;
@@ -4078,12 +4097,19 @@ static sqlparser_status_t sqlparser_oracle_value_fill_literal_with_facts(
 	long long integer_value;
 	char *endptr;
 	sqlparser_oracle_value_fact_class_t literal_class;
+	const char *literal_sql;
+	int prefixed_string;
 
 	if (value == NULL || value->public_sql == NULL) {
 		return SQLPARSER_STATUS_OK;
 	}
 	literal_class = facts != NULL && facts->identity_kind != 0 ?
 		facts->literal_class : SQLPARSER_ORACLE_VALUE_FACT_UNKNOWN;
+	prefixed_string = literal_class == SQLPARSER_ORACLE_VALUE_FACT_UNKNOWN &&
+		sqlparser_oracle_is_prefixed_string_literal(value->public_sql) &&
+		value->parser_sql != NULL && value->parser_sql[0] == '\'' &&
+		value->parser_sql[sqlparser_oracle_skip_quoted_or_comment_span(value->parser_sql, 0U)] == '\0';
+	literal_sql = prefixed_string ? value->parser_sql : value->public_sql;
 	if (literal_class == SQLPARSER_ORACLE_VALUE_FACT_NULL ||
 	    (literal_class == SQLPARSER_ORACLE_VALUE_FACT_UNKNOWN &&
 	     sqlparser_oracle_ascii_text_equal(value->public_sql, "null"))) {
@@ -4092,12 +4118,13 @@ static sqlparser_status_t sqlparser_oracle_value_fill_literal_with_facts(
 		return SQLPARSER_STATUS_OK;
 	}
 	if (literal_class == SQLPARSER_ORACLE_VALUE_FACT_STRING ||
+	    prefixed_string ||
 	    (literal_class == SQLPARSER_ORACLE_VALUE_FACT_UNKNOWN && value->public_sql[0] == '\'')) {
 		sqlparser_status_t status = literal_class == SQLPARSER_ORACLE_VALUE_FACT_STRING ?
 			sqlparser_oracle_unquote_string_literal_with_length(value->public_sql,
 				facts->length, &value->literal_string_value, out_lexical_flags, out_error) :
-			sqlparser_oracle_unquote_string_literal(value->public_sql,
-				&value->literal_string_value, out_lexical_flags, out_error);
+			sqlparser_oracle_unquote_string_literal(literal_sql,
+				&value->literal_string_value, prefixed_string ? NULL : out_lexical_flags, out_error);
 		/* Keep the existing non-OK decoder behavior, including retained error. */
 		if (status != SQLPARSER_STATUS_OK) {
 			return SQLPARSER_STATUS_OK;
@@ -5302,6 +5329,9 @@ static sqlparser_status_t sqlparser_oracle_parse_multi_insert_with_compact(
 		sqlparser_error_set_message(out_error, SQLPARSER_STATUS_PARSE_ERROR, "Oracle multi-table INSERT requires branches and a source SELECT");
 		return SQLPARSER_STATUS_PARSE_ERROR;
 	}
+	/* Branch cells/conditions retain their public SQL outside the source AST.
+	 * Only source SELECT literals participate in that AST's owner ordinals. */
+	sqlparser_dialect_national_literals_clear(&state->national_literals);
 	status = sqlparser_oracle_trimmed_slice_dup(input_sql, pos, end, &multi->source_public_sql, out_error);
 	if (status == SQLPARSER_STATUS_OK) {
 		status = sqlparser_oracle_preprocess_text_with_span_proof(multi->source_public_sql, state, &multi->source_parser_sql, &span_safe, out_error);
@@ -5642,15 +5672,17 @@ static sqlparser_status_t sqlparser_oracle_postprocess_text(
 
 		if (core_sql[index] == '\'') {
 			size_t literal_end;
+			const sqlparser_dialect_national_literal_t *literal;
 
 			literal_end = sqlparser_oracle_quoted_literal_end(core_sql, index);
-			if (literal_end > index &&
-			    (fragment_literals != NULL ?
-				    sqlparser_dialect_national_literal_view_match(
-					    fragment_literals, literal_ordinal, core_sql, index, literal_end) :
-				    sqlparser_oracle_national_literal_matches(
-					    state, literal_ordinal, core_sql, index, literal_end))) {
-				status = sqlparser_oracle_buffer_append_char(&out, 'N', out_error);
+			literal = fragment_literals != NULL ?
+				sqlparser_dialect_national_literal_view_find(
+					fragment_literals, literal_ordinal, core_sql, index, literal_end) :
+				sqlparser_oracle_national_literal_find(
+					state, literal_ordinal, core_sql, index, literal_end);
+			if (literal != NULL) {
+				status = sqlparser_oracle_buffer_append_char(
+					&out, literal->surface_sql != NULL ? literal->surface_sql[0] : 'N', out_error);
 				if (status != SQLPARSER_STATUS_OK) {
 					sqlparser_oracle_buffer_release(&out);
 					return status;
@@ -7013,7 +7045,7 @@ static sqlparser_status_t sqlparser_oracle_replay_preprocess_range(
 			continue;
 		}
 
-		if (sqlparser_oracle_is_n_string_literal(input_sql + input_pos)) {
+		if (sqlparser_oracle_is_prefixed_string_literal(input_sql + input_pos)) {
 			input_end = sqlparser_oracle_skip_quoted_or_comment_span(
 				input_sql,
 				input_pos + 1U);
@@ -9961,10 +9993,11 @@ static sqlparser_status_t sqlparser_oracle_postprocess_literal_fragment(
 	if (literal_end > 0U &&
 	    core_sql[literal_end] == '\0' &&
 	    literal != NULL &&
-	    sqlparser_oracle_national_literal_matches(
+	    sqlparser_oracle_national_literal_find(
 		    oracle_state, literal->ordinal, core_sql, 0U, literal_end)) {
 		memset(&out, 0, sizeof(out));
-		status = sqlparser_oracle_buffer_append_char(&out, 'N', out_error);
+		status = sqlparser_oracle_buffer_append_char(
+			&out, literal->surface_sql != NULL ? literal->surface_sql[0] : 'N', out_error);
 		if (status == SQLPARSER_STATUS_OK) {
 			status = sqlparser_oracle_buffer_append_cstr(&out, core_sql, out_error);
 		}

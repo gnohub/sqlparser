@@ -2,6 +2,26 @@
 
 本文件记录 `tests/cases/sql_batch_input.json` 覆盖的回归用例。对每条 final 用例，runner 验证未修改 SQL 的反解析结果与输入逐字节一致、实际 View 与期望 JSON 结构相等，并独立执行每个 patch 检查项；含 `batch` 的检查项一次提交其全部成员。patch 后 SQL 必须与 `patch.deparse` 逐字节一致，重新解析后再次反解析仍须一致，且 patch handle 与重新解析 handle 的 View 输出必须一致。用例提供 `bind_occurrences` 时，runner 还会对原 SQL 及每个 patch 后 SQL 的 `position`、`kind`、`key` 和原始 `sql` 逐项精确校验，重复 key 不合并，`position` 按整段 SQL 连续编号。
 
+## 字符串前缀与 Unicode 转义
+
+`*-prefix-*` 包含 89 条正例、255 个独立单项 patch 检查，使用现有 JSON 驱动和 typed literal 参数，不新增公共字段或测试入口。
+
+| 方言入口 | 用例 | patch 检查 | 范围 |
+| --- | ---: | ---: | --- |
+| Oracle | 24 | 72 | `U/u` 识别、内容替换、N/Q/NQ 混用、INSERT ALL/FIRST |
+| MySQL | 23 | 69 | `_utf8mb4`、`_utf8`、`_latin1`、多行 VALUES、INSERT SET、ON DUPLICATE KEY UPDATE |
+| PostgreSQL | 14 | 38 | `U&... UESCAPE` 与后续 N 字面量的来源关联 |
+| KingbaseES PostgreSQL | 14 | 38 | 同上 |
+| KingbaseES Oracle | 14 | 38 | 同上，MERGE 使用该入口的合法语法 |
+
+覆盖 SELECT、INSERT、UPDATE、DELETE、适用方言的 MERGE，以及 WHERE/IN、函数参数、CASE、JOIN、CTE、子查询、UNION 等位置。Oracle/MySQL 还覆盖 HAVING、ORDER BY、默认值、CHECK 与视图定义。完整 View 明确检查字符串类型、内容及 selector；typed literal 替换保留原前缀语义，显式 SQL 片段按传入内容处理。同内容字面量、普通字符串和未修改值分别核对，不能按字符串内容合并来源记录。
+
+Oracle U 用例使用已确认的 ASCII 载荷，不推定未公开的传输转义格式；替换后的 U 前缀采用大写，未修改片段保持原样。MySQL 增补中文、四字节字符、单引号和反斜杠内容。Unicode 转义组核对解码后的字符串；修改 N 值不得把前缀移到相邻 Unicode 或普通字符串，N 在前及省略 UESCAPE 的写法作为正常对照。
+
+语法依据：[Oracle OCI NCHAR 字面量替换](https://docs.oracle.com/en/database/oracle/oracle-database/19/nlspg/programming-with-unicode.html)、[MySQL 字符集引入符](https://dev.mysql.com/doc/refman/8.0/en/charset-introducer.html)、[PostgreSQL Unicode 转义](https://www.postgresql.org/docs/current/sql-syntax-lexical.html)、[KingbaseES 常量](https://help.kingbase.com.cn/v8/development/sql-plsql/sql/datatype.html)。未取得直接语法依据的其他兼容入口不套用新增写法；`_binary` 的二进制语义不纳入普通文本字符串预期。
+
+Unicode 转义字符串经过 AST 输出时沿用既有规范化，可输出为解码后的等值普通字符串；这不改变 N、U 或字符集引入符所携带语义必须保留的要求。
+
 ## 赋值复制的标识符定界信息
 
 13 个现有方言夹具中的 `*-identifier-clone-*` 包含 117 条正例，每个入口 9 条，共 549 个独立检查项。其中 95 项为同批提交，合计执行 670 个 patch 操作。用例参数和预期结果均保存在 JSON 中，测试驱动只读取参数和执行断言；普通检查项仍从原 SQL 独立开始。
@@ -25,7 +45,7 @@
 
 ## 矩阵统计与 session 回归
 
-夹具包含 294 条 `status = "final"` 用例和 909 个独立 patch 检查项；34 条用例以及 47 个 patch 检查项含 bind occurrence 断言。32 条用例的期望 View 包含 statement 级 `query_graph.session`：5 条 schema/session 用例和 `PG-001` 至 `PG-027`；这 32 条用例均至少包含一个非空 session 投影。
+夹具包含 308 条 `status = "final"` 用例和 947 个独立 patch 检查项；34 条用例以及 47 个 patch 检查项含 bind occurrence 断言。32 条用例的期望 View 包含 statement 级 `query_graph.session`：5 条 schema/session 用例和 `PG-001` 至 `PG-027`；这 32 条用例均至少包含一个非空 session 投影。
 
 View 校验采用 JSON 结构相等比较，对象键顺序和格式空白不参与比较；session 投影的 action、item scope、target kind、name 及 value 字段均属于比较范围。
 

@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../src/dialect/sqlparser_dialect_oracle.c"
-/* Frozen listbounds baseline value path. Only the listed private names are
- * renamed. Ordinary allocation, decoder, classification and error behavior
- * are retained verbatim. Shared dependencies outside this closure are unchanged.
+/* Reference value path retains the unoptimized allocation and decoder behavior.
+ * Prefixed strings use their complete preprocessed token for classification;
+ * the remaining classification and error expectations retain the baseline.
  */
 
 static sqlparser_status_t valuefacts_frozen_buffer_reserve_input(
@@ -170,17 +170,31 @@ static sqlparser_status_t valuefacts_frozen_value_fill_literal(
 {
 	long long integer_value;
 	char *endptr;
+	const char *literal_sql;
+	uint32_t *literal_flags = out_lexical_flags;
 
 	if (value == NULL || value->public_sql == NULL) {
 		return SQLPARSER_STATUS_OK;
+	}
+	literal_sql = value->public_sql;
+	if (value->parser_sql != NULL && value->parser_sql[0] == '\'' &&
+	    (literal_sql[0] == 'N' || literal_sql[0] == 'n' ||
+	     literal_sql[0] == 'U' || literal_sql[0] == 'u') && literal_sql[1] == '\'') {
+		const char *end = value->parser_sql + 1U;
+		while (*end != '\0' && (*end != '\'' || end[1] == '\''))
+			end += *end == '\'' ? 2U : 1U;
+		if (*end == '\'' && end[1] == '\0') {
+			literal_sql = value->parser_sql;
+			literal_flags = NULL;
+		}
 	}
 	if (valuefacts_frozen_ascii_text_equal(value->public_sql, "null")) {
 		value->has_literal = 1;
 		value->literal.kind = SQLPARSER_LITERAL_KIND_NULL;
 		return SQLPARSER_STATUS_OK;
 	}
-	if (value->public_sql[0] == '\'') {
-		if (valuefacts_frozen_unquote_string_literal(value->public_sql, &value->literal_string_value, out_lexical_flags, out_error) != SQLPARSER_STATUS_OK) {
+	if (literal_sql[0] == '\'') {
+		if (valuefacts_frozen_unquote_string_literal(literal_sql, &value->literal_string_value, literal_flags, out_error) != SQLPARSER_STATUS_OK) {
 			return SQLPARSER_STATUS_OK;
 		}
 		value->has_literal = 1;

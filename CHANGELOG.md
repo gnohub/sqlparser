@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2.17.8
+
+- 补齐 Oracle `U/u` 和 MySQL 文本字符集引入符的字符串识别与内容替换，保留前缀语义。
+- 修正 `UESCAPE` 与 `N` 混用及 Oracle 多表 INSERT 中的字面量来源关联，补充相关 JSON 回归用例。
+- 公共函数签名、结构体布局、selector 及调用规则与 2.17.7 保持一致。
+
 ## 2.17.7
 
 - 修复 `name + source_selector` 新增赋值项后目标名称的定界形式及 `quoted_identifier` 丢失问题，覆盖后续单项与同批改写。

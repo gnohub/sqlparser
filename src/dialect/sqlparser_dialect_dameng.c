@@ -764,12 +764,12 @@ static int sqlparser_dameng_national_literal_matches(
 	size_t end)
 {
 	return state != NULL &&
-		sqlparser_dialect_national_literals_match(
+		sqlparser_dialect_national_literals_find(
 			&state->national_literals,
 			ordinal,
 			sql,
 			start,
-			end);
+			end) != NULL;
 }
 
 static int sqlparser_dameng_is_ident_start(unsigned char c)
@@ -5681,8 +5681,8 @@ static sqlparser_status_t sqlparser_dameng_postprocess_text(
 			literal_end = sqlparser_dameng_quoted_literal_end(core_sql, index);
 			if (literal_end > index &&
 			    (fragment_literals != NULL ?
-				    sqlparser_dialect_national_literal_view_match(
-					    fragment_literals, literal_ordinal, core_sql, index, literal_end) :
+				    sqlparser_dialect_national_literal_view_find(
+					    fragment_literals, literal_ordinal, core_sql, index, literal_end) != NULL :
 				    sqlparser_dameng_national_literal_matches(
 					    state, literal_ordinal, core_sql, index, literal_end))) {
 				status = sqlparser_dameng_buffer_append_char(&out, 'N', out_error);

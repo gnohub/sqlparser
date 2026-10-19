@@ -2,6 +2,26 @@
 
 This file records the regression cases covered by `tests/cases/sql_batch_input.json`. For every final case, the runner requires unchanged SQL to deparse byte for byte, compares the actual View with the expected JSON structure, and executes each patch check independently. A check containing `batch` submits all its members in one apply call. Patched SQL must match `patch.deparse` byte for byte, remain identical after a fresh parse and second deparse, and produce the same View from the patched and freshly parsed handles. When a case provides `bind_occurrences`, the runner also compares `position`, `kind`, `key`, and original `sql` item by item for the source SQL and every patched SQL; repeated keys remain separate and `position` is continuous across the full SQL text.
 
+## String Prefixes and Unicode Escapes
+
+The `*-prefix-*` group contains 89 positive cases and 255 independent single-patch checks, using the existing JSON runner and typed literal parameters without new public fields or test entry points.
+
+| Dialect entry | Cases | Patch checks | Scope |
+| --- | ---: | ---: | --- |
+| Oracle | 24 | 72 | U/u recognition, content replacement, mixed N/Q/NQ forms, INSERT ALL/FIRST |
+| MySQL | 23 | 69 | `_utf8mb4`, `_utf8`, `_latin1`, multirow VALUES, INSERT SET, ON DUPLICATE KEY UPDATE |
+| PostgreSQL | 14 | 38 | Association of U&... UESCAPE with subsequent N literals |
+| KingbaseES PostgreSQL | 14 | 38 | Same scope |
+| KingbaseES Oracle | 14 | 38 | Same scope, with this entry's valid MERGE syntax |
+
+Coverage includes SELECT, INSERT, UPDATE, DELETE, supported MERGE forms, WHERE/IN, function arguments, CASE, JOIN, CTEs, subqueries, and UNION. Oracle/MySQL also cover HAVING, ORDER BY, defaults, CHECK constraints, and view definitions. Full View expectations check string types, contents, and selectors. Typed replacements preserve prefix semantics; explicit SQL fragments retain their supplied meaning. Equal-content literals, ordinary strings, and untouched values are checked separately rather than associating metadata by string content.
+
+Oracle U cases use verified ASCII payloads without assuming an undocumented transport escape format. Replaced U prefixes use uppercase; untouched fragments retain their spelling. MySQL cases also cover Chinese text, four-byte characters, quotes, and backslashes. Unicode escape cases check decoded strings and keep N metadata on the correct literal. N-before-Unicode and default-escape forms provide working controls.
+
+Syntax references: [Oracle OCI NCHAR literal replacement](https://docs.oracle.com/en/database/oracle/oracle-database/19/nlspg/programming-with-unicode.html), [MySQL character set introducers](https://dev.mysql.com/doc/refman/8.0/en/charset-introducer.html), [PostgreSQL Unicode escapes](https://www.postgresql.org/docs/current/sql-syntax-lexical.html), and [KingbaseES constants](https://help.kingbase.com.cn/v8/development/sql-plsql/sql/datatype.html). New forms are not copied into compatibility entries without direct syntax evidence. The binary semantics of `_binary` are outside the ordinary-text expectations.
+
+AST rendering retains the existing normalization of Unicode escape strings to equivalent decoded ordinary strings. This does not relax preservation of the semantics carried by N, U, or character set introducers.
+
 ## Identifier Delimiters in Assignment Cloning
 
 The `*-identifier-clone-*` cases occupy the 13 existing dialect fixtures: 117 positive cases, nine per entry point, with 549 independent checks. The 95 batch checks bring the total to 670 patch operations. SQL, patch inputs, and expected results remain in JSON; the runner only reads parameters and executes assertions. Each outer check starts independently from the original SQL.
@@ -25,7 +45,7 @@ Syntax references: PostgreSQL [identifiers](https://www.postgresql.org/docs/17/s
 
 ## Matrix Counts and Session Regression
 
-The fixture contains 294 cases with `status = "final"` and 909 independent
+The fixture contains 308 cases with `status = "final"` and 947 independent
 patch checks. Thirty-four cases and 47 patch checks contain bind-occurrence
 assertions. Expected View JSON contains
 statement-level `query_graph.session` output in 32 cases: 5 schema/session

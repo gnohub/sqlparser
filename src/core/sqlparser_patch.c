@@ -11,6 +11,7 @@
 #include "../dialect/sqlparser_dialect_dml_result_internal.h"
 #include "../dialect/sqlparser_dialect_internal.h"
 #include "../dialect/sqlparser_dialect_multi_insert_internal.h"
+#include "../dialect/sqlparser_dialect_national_literal_internal.h"
 #include "../dialect/sqlparser_dialect_oracle_internal.h"
 #include "../dialect/sqlparser_dialect_sqlserver_internal.h"
 #include "../dialect/sqlparser_dialect_sqlserver_scan.h"
@@ -6166,9 +6167,9 @@ static sqlparser_status_t sqlparser_patch_render_structured_sql(
 	return sqlparser_render_bind_value_sql(handle, patch->bind, out_sql, out_error);
 }
 
-/* Source edits replace a complete token, including its prefix. Inherit only
- * from an original national string, never from a surrounding expression. */
-static sqlparser_status_t sqlparser_patch_inherit_national_literal(
+/* Source edits replace a complete token, including its character-set prefix.
+ * Inherit only from that string, never from a surrounding expression. */
+static sqlparser_status_t sqlparser_patch_inherit_string_prefix(
 	const sqlparser_handle_t *handle,
 	const sqlparser_patch_t *patch,
 	size_t source_start,
@@ -6177,7 +6178,7 @@ static sqlparser_status_t sqlparser_patch_inherit_national_literal(
 	size_t *in_out_length,
 	sqlparser_error_t *out_error)
 {
-	size_t start, end, depth = 0U, length;
+	size_t start, end, depth = 0U, length, prefix_length;
 	char *sql;
 
 	if (patch->op != SQLPARSER_PATCH_REPLACE || patch->literal == NULL ||
@@ -6192,14 +6193,19 @@ static sqlparser_status_t sqlparser_patch_inherit_national_literal(
 		start = sqlparser_public_skip_trivia(handle->dialect, handle->sql, start + 1U);
 	}
 	if (start >= source_end || source_end - start < 3U ||
-	    (handle->sql[start] != 'N' && handle->sql[start] != 'n')) {
+	    (handle->sql[start] != 'N' && handle->sql[start] != 'n' &&
+	     handle->sql[start] != 'U' && handle->sql[start] != 'u' && handle->sql[start] != '_')) {
 		return SQLPARSER_STATUS_OK;
 	}
-	if (handle->sql[start + 1U] == '\'' ||
-	    (sqlparser_dialect_is_mysql_compatible(handle->dialect) && handle->sql[start + 1U] == '"')) {
-		end = sqlparser_public_skip_quoted_or_comment(handle->dialect, handle->sql, start + 1U);
-	} else {
+	prefix_length = sqlparser_dialect_string_prefix_length(handle->dialect, handle->sql + start);
+	if (prefix_length != 0U) {
+		end = sqlparser_public_skip_quoted_or_comment(handle->dialect, handle->sql, start + prefix_length);
+	} else if (handle->sql[start] == 'N' || handle->sql[start] == 'n') {
+		/* Retain the existing NQ national-string behavior. */
+		prefix_length = 1U;
 		end = sqlparser_public_skip_quoted_or_comment(handle->dialect, handle->sql, start);
+	} else {
+		return SQLPARSER_STATUS_OK;
 	}
 	if (end <= start || end > source_end) {
 		return SQLPARSER_STATUS_OK;
@@ -6212,19 +6218,20 @@ static sqlparser_status_t sqlparser_patch_inherit_national_literal(
 	}
 	if (depth != 0U || end != source_end) return SQLPARSER_STATUS_OK;
 	length = *in_out_length;
-	if (length > SIZE_MAX - 2U) {
+	if (prefix_length >= SIZE_MAX || length > SIZE_MAX - prefix_length - 1U) {
 		sqlparser_error_set_message(out_error, SQLPARSER_STATUS_RESOURCE_LIMIT, "literal SQL is too large");
 		return SQLPARSER_STATUS_RESOURCE_LIMIT;
 	}
-	sql = (char *)realloc(*in_out_sql, length + 2U);
+	sql = (char *)realloc(*in_out_sql, length + prefix_length + 1U);
 	if (sql == NULL) {
 		sqlparser_error_set_message(out_error, SQLPARSER_STATUS_NO_MEMORY, "out of memory");
 		return SQLPARSER_STATUS_NO_MEMORY;
 	}
-	memmove(sql + 1U, sql, length + 1U);
-	sql[0] = 'N';
+	memmove(sql + prefix_length, sql, length + 1U);
+	if (prefix_length == 1U) sql[0] = (handle->sql[start] == 'u' || handle->sql[start] == 'U') ? 'U' : 'N';
+	else memcpy(sql, handle->sql + start, prefix_length);
 	*in_out_sql = sql;
-	*in_out_length = length + 1U;
+	*in_out_length = length + prefix_length;
 	return sqlparser_validate_handle_sql_input(handle, sql, "literal SQL", out_error);
 }
 
@@ -8220,7 +8227,7 @@ static sqlparser_status_t sqlparser_patch_plan_merge_insert_surface_edit(
 			goto done;
 		}
 		replacement_length = strlen(rendered_value);
-		status = sqlparser_patch_inherit_national_literal(
+		status = sqlparser_patch_inherit_string_prefix(
 			handle, patch, source_start, source_end, &rendered_value, &replacement_length, out_error);
 		if (status != SQLPARSER_STATUS_OK) goto done;
 		replacement = rendered_value;
@@ -9307,7 +9314,7 @@ static sqlparser_status_t sqlparser_patch_plan_surface_edit_with_oracle_batch(
 		return SQLPARSER_STATUS_OK;
 	}
 	if (rendered != NULL && replacement == rendered) {
-		status = sqlparser_patch_inherit_national_literal(
+		status = sqlparser_patch_inherit_string_prefix(
 			handle, patch, source_start, source_end, &rendered, &replacement_length, out_error);
 		if (status != SQLPARSER_STATUS_OK) {
 			free(rendered);
@@ -11365,7 +11372,7 @@ static sqlparser_status_t sqlparser_patch_plan_expression_surface_edit(
 	}
 	replacement_length = replacement != NULL ? strlen(replacement) : 0U;
 	if (rendered != NULL && replacement == rendered) {
-		status = sqlparser_patch_inherit_national_literal(
+		status = sqlparser_patch_inherit_string_prefix(
 			handle, patch, source_start, source_end, &rendered, &replacement_length, out_error);
 		if (status != SQLPARSER_STATUS_OK) goto done;
 		replacement = rendered;

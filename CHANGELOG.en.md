@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.17.8
+
+- Recognize and rewrite Oracle `U/u` strings and MySQL text character set introducers while retaining prefix semantics.
+- Correct literal ownership for mixed `UESCAPE` and `N` strings and Oracle multi-table INSERT, with related JSON regression coverage.
+- Public function signatures, structure layouts, selectors, and calling rules remain unchanged from 2.17.7.
+
 ## 2.17.7
 
 - Preserve target identifier delimiters and `quoted_identifier` when adding assignments through `name + source_selector`, including subsequent single and batch edits.

@@ -5,6 +5,51 @@
 #include "sqlparser_dialect_ast_surface_internal.h"
 #include "sqlparser_dialect_national_literal_internal.h"
 
+size_t sqlparser_dialect_string_prefix_length(
+	sqlparser_dialect_t dialect, const char *sql)
+{
+	size_t pos, name_end;
+	if (sql == NULL) return 0U;
+	if ((sql[0] == 'N' || sql[0] == 'n') &&
+	    (sql[1] == '\'' || (sql[1] == '"' && sqlparser_dialect_is_mysql_compatible(dialect)))) return 1U;
+	if ((sql[0] == 'U' || sql[0] == 'u') && sql[1] == '\'' &&
+	    sqlparser_dialect_is_oracle_compatible(dialect)) return 1U;
+	if (sql[0] != '_' || !sqlparser_dialect_is_mysql_compatible(dialect)) return 0U;
+	for (pos = 1U; (sql[pos] >= 'a' && sql[pos] <= 'z') ||
+	     (sql[pos] >= 'A' && sql[pos] <= 'Z') ||
+	     (sql[pos] >= '0' && sql[pos] <= '9') || sql[pos] == '_'; pos++) {}
+	name_end = pos;
+	pos = sqlparser_public_skip_space(sql, pos);
+	if (name_end == 1U || (sql[pos] != '\'' && sql[pos] != '"')) return 0U;
+	/* Binary strings are not ordinary character-set text literals. */
+	if (name_end == 7U && (sql[1] | 32) == 'b' && (sql[2] | 32) == 'i' &&
+	    (sql[3] | 32) == 'n' && (sql[4] | 32) == 'a' &&
+	    (sql[5] | 32) == 'r' && (sql[6] | 32) == 'y') return 0U;
+	return pos;
+}
+
+/* Keep the UESCAPE delimiter with its Unicode token, not in the AST's
+ * sequence of data literals. The SQL parser still validates the escape. */
+size_t sqlparser_dialect_unicode_literal_end(const char *sql, size_t start)
+{
+	static const char keyword[] = "uescape";
+	size_t end, pos, i;
+	if (sql == NULL || (sql[start] != 'U' && sql[start] != 'u') ||
+	    sql[start + 1U] != '&' ||
+	    (sql[start + 2U] != '\'' && sql[start + 2U] != '"') ||
+	    (start > 0U && sqlparser_public_char_is_ident((unsigned char)sql[start - 1U])))
+		return start;
+	end = sqlparser_public_skip_quoted_or_comment(SQLPARSER_DIALECT_POSTGRESQL, sql, start + 2U);
+	pos = sqlparser_public_skip_trivia(SQLPARSER_DIALECT_POSTGRESQL, sql, end);
+	for (i = 0U; i < sizeof(keyword) - 1U; i++)
+		if ((sql[pos + i] | 32) != keyword[i]) return end;
+	pos += sizeof(keyword) - 1U;
+	if (sqlparser_public_char_is_ident((unsigned char)sql[pos])) return end;
+	pos = sqlparser_public_skip_trivia(SQLPARSER_DIALECT_POSTGRESQL, sql, pos);
+	return sql[pos] == '\'' ?
+		sqlparser_public_skip_quoted_or_comment(SQLPARSER_DIALECT_POSTGRESQL, sql, pos) : end;
+}
+
 typedef struct {
 	sqlparser_dialect_national_literals_t *literals;
 	size_t record_end;
@@ -252,7 +297,7 @@ sqlparser_status_t sqlparser_dialect_national_literals_append_surface(
 	return SQLPARSER_STATUS_OK;
 }
 
-static const sqlparser_dialect_national_literal_t *
+const sqlparser_dialect_national_literal_t *
 sqlparser_dialect_national_literals_find(
 	const sqlparser_dialect_national_literals_t *literals,
 	size_t ordinal,
@@ -288,17 +333,6 @@ sqlparser_dialect_national_literals_find(
 		return NULL;
 	}
 	return &literals->items[left];
-}
-
-int sqlparser_dialect_national_literals_match(
-	const sqlparser_dialect_national_literals_t *literals,
-	size_t ordinal,
-	const char *sql,
-	size_t start,
-	size_t end)
-{
-	return sqlparser_dialect_national_literals_find(
-		literals, ordinal, sql, start, end) != NULL;
 }
 
 const sqlparser_dialect_national_literal_t *
@@ -658,7 +692,7 @@ void sqlparser_dialect_national_literal_view_release(
 	}
 }
 
-int sqlparser_dialect_national_literal_view_match(
+const sqlparser_dialect_national_literal_t *sqlparser_dialect_national_literal_view_find(
 	const sqlparser_dialect_national_literal_view_t *view,
 	size_t ordinal,
 	const char *sql,
@@ -690,7 +724,7 @@ int sqlparser_dialect_national_literal_view_match(
 	literal = view->items[left].literal;
 	return literal != NULL && (literal->owner != NULL ||
 		(literal->sql != NULL && strlen(literal->sql) == end - start &&
-		 memcmp(literal->sql, sql + start, end - start) == 0));
+		 memcmp(literal->sql, sql + start, end - start) == 0)) ? literal : NULL;
 }
 
 sqlparser_status_t sqlparser_dialect_national_literals_clone_owners(

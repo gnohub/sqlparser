@@ -5,6 +5,7 @@
 
 typedef struct {
 	char *sql;
+	/* MySQL retains spelling; Oracle stores only an alternate prefix here. */
 	char *surface_sql;
 	size_t ordinal;
 	PgQuery__AConst *owner;
@@ -35,7 +36,7 @@ sqlparser_status_t sqlparser_dialect_national_literals_append_surface(
 	size_t surface_sql_length,
 	size_t ordinal,
 	sqlparser_error_t *out_error);
-int sqlparser_dialect_national_literals_match(
+const sqlparser_dialect_national_literal_t *sqlparser_dialect_national_literals_find(
 	const sqlparser_dialect_national_literals_t *literals,
 	size_t ordinal,
 	const char *sql,
@@ -90,11 +91,15 @@ sqlparser_status_t sqlparser_dialect_national_literals_project_fragment(
 	sqlparser_error_t *out_error);
 void sqlparser_dialect_national_literal_view_release(
 	sqlparser_dialect_national_literal_view_t *view);
-int sqlparser_dialect_national_literal_view_match(
+const sqlparser_dialect_national_literal_t *sqlparser_dialect_national_literal_view_find(
 	const sqlparser_dialect_national_literal_view_t *view,
 	size_t ordinal,
 	const char *sql,
 	size_t start,
 	size_t end);
+
+size_t sqlparser_dialect_string_prefix_length(
+	sqlparser_dialect_t dialect, const char *sql);
+size_t sqlparser_dialect_unicode_literal_end(const char *sql, size_t start);
 
 #endif

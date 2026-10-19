@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../src/dialect/sqlparser_dialect_oracle.c"
-/* Constructor-gates header/root path: complete original scans and ordinary
- * constructors, with only private definition/call names changed. The frozen
+/* Header-cache-free reference retains complete scans and ordinary constructors,
+ * with source SELECT literal ownership separate from branch fragments. Its
  * root and INTO entry never use the current implementation header cache.
  */
 
@@ -562,6 +562,7 @@ static sqlparser_status_t headercache_frozen_parse_multi_insert(
 		sqlparser_error_set_message(out_error, SQLPARSER_STATUS_PARSE_ERROR, "Oracle multi-table INSERT requires branches and a source SELECT");
 		return SQLPARSER_STATUS_PARSE_ERROR;
 	}
+	sqlparser_dialect_national_literals_clear(&state->national_literals);
 	status = sqlparser_oracle_trimmed_slice_dup(input_sql, pos, end, &multi->source_public_sql, out_error);
 	if (status == SQLPARSER_STATUS_OK) {
 		status = sqlparser_oracle_preprocess_text_with_span_proof(multi->source_public_sql, state, &multi->source_parser_sql, &span_safe, out_error);

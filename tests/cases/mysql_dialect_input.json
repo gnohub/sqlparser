@@ -45885,6 +45885,3286 @@
           "deparse": "UPDATE t a JOIN u b ON a.id = b.id SET a.v = 10, b.v = 20, b.`qualified_backup` = 20 WHERE a.id = 1"
         }
       ]
+    },
+    {
+      "name": "mysql-prefix-charset-insert-mixed",
+      "sql": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'alpha', 'plain', _utf8mb4'tail');",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "dml": {
+                "kind": "insert",
+                "insert_mode": "values",
+                "target_relation": 0,
+                "target_columns": [
+                  {
+                    "ordinal": 0,
+                    "column": "id"
+                  },
+                  {
+                    "ordinal": 1,
+                    "column": "v"
+                  },
+                  {
+                    "ordinal": 2,
+                    "column": "plain_value"
+                  },
+                  {
+                    "ordinal": 3,
+                    "column": "note"
+                  }
+                ],
+                "rows": [
+                  {
+                    "row": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][0]",
+                    "literal": {
+                      "kind": "integer",
+                      "integer_value": 1
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "alpha"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 2,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][2]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "plain"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 3,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][3]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'cipher', 'plain', _utf8mb4'tail');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "19354909276"
+          },
+          "deparse": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'19354909276', 'plain', _utf8mb4'tail');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "alpha"
+          },
+          "deparse": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'alpha', 'plain', _utf8mb4'tail');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][3]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'alpha', 'plain', _utf8mb4'new_tail');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][2]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'alpha', 'cipher', _utf8mb4'tail');"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'cipher', 'plain', _utf8mb4'tail');",
+          "target": "stmt[0].literal[1]"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].literal[1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "a\\'b"
+          },
+          "deparse": "INSERT INTO t (id, v, plain_value, note) VALUES (1, _utf8mb4'a\\\\''b', 'plain', _utf8mb4'tail');"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-update-set-and-where",
+      "sql": "UPDATE t SET v = _utf8mb4'alpha', note = _utf8mb4'tail' WHERE code = _utf8mb4'condition';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "update",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "predicates": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "set_list",
+                  "relation": 0,
+                  "column": "v"
+                },
+                {
+                  "block": 0,
+                  "clause": "set_list",
+                  "relation": 0,
+                  "column": "note"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "code",
+                  "selector": "stmt[0].name[3]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 2,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[8]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "condition"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 2,
+                  "value": 0
+                }
+              ],
+              "dml": {
+                "kind": "update",
+                "insert_mode": "unknown",
+                "target_relation": 0,
+                "assignments": [
+                  {
+                    "target_field": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].assignment[0]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "alpha"
+                    }
+                  },
+                  {
+                    "target_field": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].assignment[1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].assignment[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "UPDATE t SET v = _utf8mb4'cipher', note = _utf8mb4'tail' WHERE code = _utf8mb4'condition';"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "UPDATE t SET v = _utf8mb4'cipher', note = _utf8mb4'tail' WHERE code = _utf8mb4'condition';",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].assignment[1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "UPDATE t SET v = _utf8mb4'alpha', note = _utf8mb4'new_tail' WHERE code = _utf8mb4'condition';"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_condition"
+          },
+          "deparse": "UPDATE t SET v = _utf8mb4'alpha', note = _utf8mb4'tail' WHERE code = _utf8mb4'new_condition';",
+          "target": "stmt[0].where_literal[0]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-select-mixed",
+      "sql": "SELECT _utf8mb4'alpha' AS v, 'plain' AS plain_value, _utf8mb4'tail' AS note;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "targets": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "literal",
+                  "name": "v",
+                  "value": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 1,
+                  "kind": "literal",
+                  "name": "plain_value",
+                  "value": 1,
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 2,
+                  "kind": "literal",
+                  "name": "note",
+                  "value": 2,
+                  "selector": "stmt[0].select_target[0][2]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[1]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[3]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "plain"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[5]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT _utf8mb4'cipher' AS v, 'plain' AS plain_value, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "ascii"
+          },
+          "deparse": "SELECT _utf8mb4'ascii' AS v, 'plain' AS plain_value, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT _utf8mb4'alpha' AS v, 'plain' AS plain_value, _utf8mb4'new_tail' AS note;",
+          "target": "stmt[0].literal[2]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT _utf8mb4'alpha' AS v, 'cipher' AS plain_value, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[1]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT _utf8mb4'cipher' AS v, 'plain' AS plain_value, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].value[1]"
+        },
+        {
+          "action": "replace",
+          "value": "'explicit_plain'",
+          "deparse": "SELECT 'explicit_plain' AS v, 'plain' AS plain_value, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "value": "_utf8mb4'explicit_national'",
+          "deparse": "SELECT _utf8mb4'explicit_national' AS v, 'plain' AS plain_value, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-where-and-in",
+      "sql": "SELECT id FROM t WHERE v = _utf8mb4'alpha' AND note IN (_utf8mb4'tail', _utf8mb4'last');",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0
+                  ],
+                  "predicates": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[0]"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[2]"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "note",
+                  "selector": "stmt[0].name[3]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 1,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[9]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "IN",
+                  "operator_kind": "unknown",
+                  "field": 2,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[15]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "IN",
+                  "operator_kind": "unknown",
+                  "field": 2,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[16]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "last"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "bool",
+                  "bool_operator": "and",
+                  "children": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 1,
+                  "value": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "IN",
+                  "operator_kind": "unknown",
+                  "left_field": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT id FROM t WHERE v = _utf8mb4'cipher' AND note IN (_utf8mb4'tail', _utf8mb4'last');",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT id FROM t WHERE v = _utf8mb4'cipher' AND note IN (_utf8mb4'tail', _utf8mb4'last');",
+          "target": "stmt[0].where_literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT id FROM t WHERE v = _utf8mb4'cipher' AND note IN (_utf8mb4'tail', _utf8mb4'last');",
+          "target": "stmt[0].value[9]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT id FROM t WHERE v = _utf8mb4'alpha' AND note IN (_utf8mb4'new_tail', _utf8mb4'last');",
+          "target": "stmt[0].literal[1]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-delete-where",
+      "sql": "DELETE FROM t WHERE v = _utf8mb4'alpha' AND note = _utf8mb4'tail';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "delete",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "predicates": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[1]"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "note",
+                  "selector": "stmt[0].name[2]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 0,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[5]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 1,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[10]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "bool",
+                  "bool_operator": "and",
+                  "children": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 0,
+                  "value": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 1,
+                  "value": 1
+                }
+              ],
+              "dml": {
+                "kind": "delete",
+                "insert_mode": "unknown",
+                "target_relation": 0,
+                "delete_targets": [
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "DELETE FROM t WHERE v = _utf8mb4'cipher' AND note = _utf8mb4'tail';",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "DELETE FROM t WHERE v = _utf8mb4'cipher' AND note = _utf8mb4'tail';",
+          "target": "stmt[0].where_literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "DELETE FROM t WHERE v = _utf8mb4'cipher' AND note = _utf8mb4'tail';",
+          "target": "stmt[0].value[5]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-function-argument",
+      "sql": "SELECT id FROM t WHERE v LIKE COALESCE(_utf8mb4'alpha', _utf8mb4'tail');",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0
+                  ],
+                  "predicates": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[0]"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[2]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "LIKE",
+                  "operator_kind": "like",
+                  "field": 1,
+                  "field_match_kind": "direct_field",
+                  "kind": "expression",
+                  "bind_kind": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].expression_arg[0][0]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].expression_arg[0][1]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "LIKE",
+                  "operator_kind": "like",
+                  "left_field": 1,
+                  "value": 0,
+                  "right_expression": 0
+                }
+              ],
+              "expressions": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "function",
+                  "sql": "COALESCE(_utf8mb4'alpha', _utf8mb4'tail')",
+                  "name": "COALESCE",
+                  "arguments": [
+                    {
+                      "ordinal": 0,
+                      "kind": "literal",
+                      "value": 1,
+                      "selector": "stmt[0].expression_arg[0][0]"
+                    },
+                    {
+                      "ordinal": 1,
+                      "kind": "literal",
+                      "value": 2,
+                      "selector": "stmt[0].expression_arg[0][1]"
+                    }
+                  ],
+                  "selector": "stmt[0].expression[0]",
+                  "argument_list_selector": "stmt[0].expression_args[0]"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT id FROM t WHERE v LIKE COALESCE(_utf8mb4'cipher', _utf8mb4'tail');",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].expression_arg[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT id FROM t WHERE v LIKE COALESCE(_utf8mb4'cipher', _utf8mb4'tail');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].expression_arg[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT id FROM t WHERE v LIKE COALESCE(_utf8mb4'alpha', _utf8mb4'new_tail');"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-case-expression",
+      "sql": "SELECT CASE WHEN id = 1 THEN _utf8mb4'alpha' ELSE _utf8mb4'tail' END AS v FROM t;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "expression",
+                  "name": "v",
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[1]",
+                  "target_path": [
+                    {
+                      "kind": "expression",
+                      "name": "case_when",
+                      "arg_index": 0
+                    },
+                    {
+                      "kind": "expression",
+                      "name": "case_when",
+                      "arg_index": 0
+                    },
+                    {
+                      "kind": "expression",
+                      "name": "=",
+                      "arg_index": 0
+                    }
+                  ]
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 0,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[7]",
+                  "literal": {
+                    "kind": "integer",
+                    "integer_value": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT CASE WHEN id = 1 THEN _utf8mb4'cipher' ELSE _utf8mb4'tail' END AS v FROM t;",
+          "target": "stmt[0].literal[1]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT CASE WHEN id = 1 THEN _utf8mb4'alpha' ELSE _utf8mb4'new_tail' END AS v FROM t;",
+          "target": "stmt[0].literal[2]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-join-on",
+      "sql": "SELECT t.id FROM t JOIN s ON t.id = s.id AND s.v = _utf8mb4'alpha' WHERE t.note = _utf8mb4'tail';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0,
+                    1
+                  ],
+                  "targets": [
+                    0
+                  ],
+                  "predicates": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                },
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "s",
+                  "selector": "stmt[0].relation[1]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 3,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "relation": 0,
+                  "column": "id",
+                  "selector": "stmt[0].name[5]"
+                },
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "relation": 1,
+                  "column": "id",
+                  "selector": "stmt[0].name[7]"
+                },
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "relation": 1,
+                  "column": "v",
+                  "selector": "stmt[0].name[9]"
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[1]"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "note",
+                  "selector": "stmt[0].name[11]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 0,
+                  "source_field": 1,
+                  "field_match_kind": "direct_field",
+                  "kind": "field",
+                  "bind_kind": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 2,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[21]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 4,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[27]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "kind": "bool",
+                  "bool_operator": "and",
+                  "children": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 0,
+                  "right_field": 1,
+                  "value": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "on",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 2,
+                  "value": 1
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 4,
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT t.id FROM t JOIN s ON t.id = s.id AND s.v = _utf8mb4'cipher' WHERE t.note = _utf8mb4'tail';",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT t.id FROM t JOIN s ON t.id = s.id AND s.v = _utf8mb4'alpha' WHERE t.note = _utf8mb4'new_tail';",
+          "target": "stmt[0].literal[1]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-having",
+      "sql": "SELECT v, COUNT(*) AS n FROM t GROUP BY v HAVING v = _utf8mb4'alpha' OR v = _utf8mb4'tail';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0,
+                    1
+                  ],
+                  "predicates": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "v",
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 1,
+                  "kind": "expression",
+                  "name": "n",
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "v",
+                  "target": 0,
+                  "selector": "stmt[0].name[0]"
+                },
+                {
+                  "block": 0,
+                  "clause": "group_by",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[4]"
+                },
+                {
+                  "block": 0,
+                  "clause": "having",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[5]"
+                },
+                {
+                  "block": 0,
+                  "clause": "having",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[6]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "having",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 2,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[14]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "having",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 3,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[19]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "clause": "having",
+                  "kind": "bool",
+                  "bool_operator": "or",
+                  "children": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "block": 0,
+                  "clause": "having",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 2,
+                  "value": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "having",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 3,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT v, COUNT(*) AS n FROM t GROUP BY v HAVING v = _utf8mb4'cipher' OR v = _utf8mb4'tail';",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT v, COUNT(*) AS n FROM t GROUP BY v HAVING v = _utf8mb4'alpha' OR v = _utf8mb4'new_tail';",
+          "target": "stmt[0].literal[1]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-order-by",
+      "sql": "SELECT id FROM t ORDER BY CASE WHEN v = _utf8mb4'alpha' THEN 0 ELSE 1 END, CASE WHEN v = _utf8mb4'tail' THEN 0 ELSE 1 END;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[0]"
+                },
+                {
+                  "block": 0,
+                  "clause": "order_by",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[2]"
+                },
+                {
+                  "block": 0,
+                  "clause": "order_by",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[3]"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT id FROM t ORDER BY CASE WHEN v = _utf8mb4'cipher' THEN 0 ELSE 1 END, CASE WHEN v = _utf8mb4'tail' THEN 0 ELSE 1 END;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT id FROM t ORDER BY CASE WHEN v = _utf8mb4'alpha' THEN 0 ELSE 1 END, CASE WHEN v = _utf8mb4'new_tail' THEN 0 ELSE 1 END;",
+          "target": "stmt[0].literal[3]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-cte",
+      "sql": "WITH q AS (SELECT id, v FROM t WHERE v = _utf8mb4'alpha') SELECT id FROM q WHERE v <> _utf8mb4'tail';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    2
+                  ],
+                  "predicates": [
+                    1
+                  ]
+                },
+                {
+                  "kind": "cte",
+                  "relations": [
+                    1
+                  ],
+                  "targets": [
+                    0,
+                    1
+                  ],
+                  "predicates": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "cte",
+                  "table": "q",
+                  "source_block": 1,
+                  "selector": "stmt[0].relation[0]"
+                },
+                {
+                  "block": 1,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[1]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 1,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 0,
+                  "selector": "stmt[0].select_target[1][0]",
+                  "target_list_selector": "stmt[0].select_targets[1]"
+                },
+                {
+                  "block": 1,
+                  "ordinal": 1,
+                  "kind": "field",
+                  "name": "v",
+                  "field": 1,
+                  "selector": "stmt[0].select_target[1][1]",
+                  "target_list_selector": "stmt[0].select_targets[1]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 3,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "relation": 1,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[4]"
+                },
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "relation": 1,
+                  "column": "v",
+                  "target": 1,
+                  "selector": "stmt[0].name[5]"
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "relation": 1,
+                  "column": "v",
+                  "selector": "stmt[0].name[7]"
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "id",
+                  "target": 2,
+                  "selector": "stmt[0].name[0]"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[2]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 2,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[22]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "<>",
+                  "operator_kind": "unknown",
+                  "field": 4,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[8]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 2,
+                  "value": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "<>",
+                  "operator_kind": "unknown",
+                  "left_field": 4,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "WITH q AS (SELECT id, v FROM t WHERE v = _utf8mb4'cipher') SELECT id FROM q WHERE v <> _utf8mb4'tail';",
+          "target": "stmt[0].literal[1]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "WITH q AS (SELECT id, v FROM t WHERE v = _utf8mb4'alpha') SELECT id FROM q WHERE v <> _utf8mb4'new_tail';",
+          "target": "stmt[0].literal[0]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-subquery",
+      "sql": "SELECT t.id FROM t WHERE EXISTS (SELECT 1 FROM s WHERE s.id = t.id AND s.v = _utf8mb4'alpha') AND t.v = _utf8mb4'tail';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0
+                  ],
+                  "predicates": [
+                    0,
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "kind": "scalar_subquery",
+                  "relations": [
+                    1
+                  ],
+                  "targets": [
+                    1
+                  ],
+                  "predicates": [
+                    3,
+                    4,
+                    5
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                },
+                {
+                  "block": 1,
+                  "kind": "base",
+                  "table": "s",
+                  "selector": "stmt[0].relation[1]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 1,
+                  "ordinal": 0,
+                  "kind": "literal",
+                  "value": 1,
+                  "selector": "stmt[0].select_target[1][0]",
+                  "target_list_selector": "stmt[0].select_targets[1]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[1]"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "v",
+                  "selector": "stmt[0].name[11]"
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "relation": 1,
+                  "column": "id",
+                  "selector": "stmt[0].name[5]"
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "relation": 0,
+                  "column": "id",
+                  "selector": "stmt[0].name[7]"
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "relation": 1,
+                  "column": "v",
+                  "selector": "stmt[0].name[9]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 1,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[31]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                },
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[9]",
+                  "literal": {
+                    "kind": "integer",
+                    "integer_value": 1
+                  }
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 2,
+                  "source_field": 3,
+                  "field_match_kind": "direct_field",
+                  "kind": "field",
+                  "bind_kind": 0
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "field": 4,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[25]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "bool",
+                  "bool_operator": "and",
+                  "children": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "exists",
+                  "bool_operator": "none"
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 1,
+                  "value": 0
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "kind": "bool",
+                  "bool_operator": "and",
+                  "children": [
+                    4,
+                    5
+                  ]
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 2,
+                  "right_field": 3,
+                  "value": 2
+                },
+                {
+                  "block": 1,
+                  "clause": "where",
+                  "kind": "comparison",
+                  "bool_operator": "none",
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "left_field": 4,
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT t.id FROM t WHERE EXISTS (SELECT 1 FROM s WHERE s.id = t.id AND s.v = _utf8mb4'cipher') AND t.v = _utf8mb4'tail';",
+          "target": "stmt[0].literal[1]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT t.id FROM t WHERE EXISTS (SELECT 1 FROM s WHERE s.id = t.id AND s.v = _utf8mb4'alpha') AND t.v = _utf8mb4'new_tail';",
+          "target": "stmt[0].literal[2]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-union",
+      "sql": "SELECT _utf8mb4'alpha' AS v UNION ALL SELECT _utf8mb4'tail' AS v;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "set"
+                },
+                {
+                  "kind": "select",
+                  "targets": [
+                    0
+                  ]
+                },
+                {
+                  "kind": "select",
+                  "targets": [
+                    1
+                  ]
+                }
+              ],
+              "targets": [
+                {
+                  "block": 1,
+                  "ordinal": 0,
+                  "kind": "literal",
+                  "name": "v",
+                  "value": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 2,
+                  "ordinal": 0,
+                  "kind": "literal",
+                  "name": "v",
+                  "value": 1,
+                  "selector": "stmt[0].select_target[1][0]",
+                  "target_list_selector": "stmt[0].select_targets[1]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[1]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 2,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[3]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ],
+              "sets": [
+                {
+                  "kind": "union_all",
+                  "result_block": 0,
+                  "branches": [
+                    1,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT _utf8mb4'cipher' AS v UNION ALL SELECT _utf8mb4'tail' AS v;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "SELECT _utf8mb4'alpha' AS v UNION ALL SELECT _utf8mb4'new_tail' AS v;",
+          "target": "stmt[0].literal[1]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-insert-select",
+      "sql": "INSERT INTO t (id, v, note) SELECT id, _utf8mb4'alpha', _utf8mb4'tail' FROM s;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                },
+                {
+                  "kind": "select",
+                  "relations": [
+                    1
+                  ],
+                  "targets": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                },
+                {
+                  "block": 1,
+                  "kind": "base",
+                  "table": "s",
+                  "selector": "stmt[0].relation[1]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 1,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "id",
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 1,
+                  "ordinal": 1,
+                  "kind": "literal",
+                  "value": 0,
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 1,
+                  "ordinal": 2,
+                  "kind": "literal",
+                  "value": 1,
+                  "selector": "stmt[0].select_target[0][2]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "relation": 1,
+                  "column": "id",
+                  "target": 0,
+                  "selector": "stmt[0].name[4]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[8]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[10]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ],
+              "dml": {
+                "kind": "insert",
+                "insert_mode": "select",
+                "target_relation": 0,
+                "target_columns": [
+                  {
+                    "ordinal": 0,
+                    "column": "id"
+                  },
+                  {
+                    "ordinal": 1,
+                    "column": "v"
+                  },
+                  {
+                    "ordinal": 2,
+                    "column": "note"
+                  }
+                ],
+                "source_block": 1
+              }
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t (id, v, note) SELECT id, _utf8mb4'cipher', _utf8mb4'tail' FROM s;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "INSERT INTO t (id, v, note) SELECT id, _utf8mb4'alpha', _utf8mb4'new_tail' FROM s;",
+          "target": "stmt[0].literal[1]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-ddl-default-and-check",
+      "sql": "CREATE TABLE national_strings (id int, v varchar(40) DEFAULT _utf8mb4'alpha', CONSTRAINT ck_v CHECK (v <> _utf8mb4'tail'));",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "create_table",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "ddl",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "ddl_role": "target",
+                  "table": "national_strings",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "CREATE TABLE national_strings (id int, v varchar(40) DEFAULT _utf8mb4'cipher', CONSTRAINT ck_v CHECK (v <> _utf8mb4'tail'));",
+          "target": "stmt[0].literal[1]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "blocked"
+          },
+          "deparse": "CREATE TABLE national_strings (id int, v varchar(40) DEFAULT _utf8mb4'alpha', CONSTRAINT ck_v CHECK (v <> _utf8mb4'blocked'));",
+          "target": "stmt[0].literal[2]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-create-view",
+      "sql": "CREATE VIEW national_view AS SELECT _utf8mb4'alpha' AS v, _utf8mb4'tail' AS note;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "create_view",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "ddl",
+                  "relations": [
+                    0
+                  ]
+                },
+                {
+                  "kind": "select",
+                  "targets": [
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "ddl_role": "target",
+                  "table": "national_view",
+                  "source_block": 1,
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 1,
+                  "ordinal": 0,
+                  "kind": "literal",
+                  "name": "v",
+                  "value": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 1,
+                  "ordinal": 1,
+                  "kind": "literal",
+                  "name": "note",
+                  "value": 1,
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[2]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 1,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[4]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "CREATE VIEW national_view AS SELECT _utf8mb4'cipher' AS v, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "CREATE VIEW national_view AS SELECT _utf8mb4'alpha' AS v, _utf8mb4'new_tail' AS note;",
+          "target": "stmt[0].literal[1]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-quoted-and-empty-content",
+      "sql": "SELECT _utf8mb4'al''pha' AS v, _utf8mb4'tail' AS note;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "targets": [
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "literal",
+                  "name": "v",
+                  "value": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 1,
+                  "kind": "literal",
+                  "name": "note",
+                  "value": 1,
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[1]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "al'pha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[3]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "tail"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "ci'pher"
+          },
+          "deparse": "SELECT _utf8mb4'ci''pher' AS v, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": ""
+          },
+          "deparse": "SELECT _utf8mb4'' AS v, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "al'pha"
+          },
+          "deparse": "SELECT _utf8mb4'al''pha' AS v, _utf8mb4'tail' AS note;",
+          "target": "stmt[0].literal[0]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-repeated-string-ownership",
+      "sql": "SELECT _utf8mb4'alpha' AS first_value, 'alpha' AS plain_value, _utf8mb4'alpha' AS last_value;",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "targets": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "literal",
+                  "name": "first_value",
+                  "value": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 1,
+                  "kind": "literal",
+                  "name": "plain_value",
+                  "value": 1,
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 2,
+                  "kind": "literal",
+                  "name": "last_value",
+                  "value": 2,
+                  "selector": "stmt[0].select_target[0][2]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "values": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[1]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[3]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "kind": "literal",
+                  "bind_kind": 0,
+                  "selector": "stmt[0].value[5]",
+                  "literal": {
+                    "kind": "string",
+                    "string_value": "alpha"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "status": "final",
+      "patch": [
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT _utf8mb4'cipher' AS first_value, 'alpha' AS plain_value, _utf8mb4'alpha' AS last_value;",
+          "target": "stmt[0].literal[0]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT _utf8mb4'alpha' AS first_value, 'cipher' AS plain_value, _utf8mb4'alpha' AS last_value;",
+          "target": "stmt[0].literal[1]"
+        },
+        {
+          "action": "replace",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "SELECT _utf8mb4'alpha' AS first_value, 'alpha' AS plain_value, _utf8mb4'cipher' AS last_value;",
+          "target": "stmt[0].literal[2]"
+        }
+      ]
+    },
+    {
+      "name": "mysql-prefix-charset-mixed-prefix-ownership",
+      "sql": "INSERT INTO t(v1,v2,v3,v4,v5) VALUES (_utf8mb4'same',_utf8'same',_latin1'same',N'same','same');",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "dml": {
+                "kind": "insert",
+                "insert_mode": "values",
+                "target_relation": 0,
+                "target_columns": [
+                  {
+                    "ordinal": 0,
+                    "column": "v1"
+                  },
+                  {
+                    "ordinal": 1,
+                    "column": "v2"
+                  },
+                  {
+                    "ordinal": 2,
+                    "column": "v3"
+                  },
+                  {
+                    "ordinal": 3,
+                    "column": "v4"
+                  },
+                  {
+                    "ordinal": 4,
+                    "column": "v5"
+                  }
+                ],
+                "rows": [
+                  {
+                    "row": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][0]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "same"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "same"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 2,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][2]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "same"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 3,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][3]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "same"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 4,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][4]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "same"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3,v4,v5) VALUES (_utf8mb4'cipher',_utf8'same',_latin1'same',N'same','same');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3,v4,v5) VALUES (_utf8mb4'same',_utf8'cipher',_latin1'same',N'same','same');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][2]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3,v4,v5) VALUES (_utf8mb4'same',_utf8'same',_latin1'cipher',N'same','same');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][3]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3,v4,v5) VALUES (_utf8mb4'same',_utf8'same',_latin1'same',N'cipher','same');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][4]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3,v4,v5) VALUES (_utf8mb4'same',_utf8'same',_latin1'same',N'same','cipher');"
+        }
+      ],
+      "status": "final"
+    },
+    {
+      "name": "mysql-prefix-charset-multirow",
+      "sql": "INSERT INTO t(id,v,note) VALUES (1,_utf8mb4'alpha',_latin1'tail'),(2,_utf8'beta','plain');",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "dml": {
+                "kind": "insert",
+                "insert_mode": "values",
+                "target_relation": 0,
+                "target_columns": [
+                  {
+                    "ordinal": 0,
+                    "column": "id"
+                  },
+                  {
+                    "ordinal": 1,
+                    "column": "v"
+                  },
+                  {
+                    "ordinal": 2,
+                    "column": "note"
+                  }
+                ],
+                "rows": [
+                  {
+                    "row": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][0]",
+                    "literal": {
+                      "kind": "integer",
+                      "integer_value": 1
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "alpha"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 2,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][2]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    }
+                  },
+                  {
+                    "row": 1,
+                    "column": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[1][0]",
+                    "literal": {
+                      "kind": "integer",
+                      "integer_value": 2
+                    }
+                  },
+                  {
+                    "row": 1,
+                    "column": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[1][1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "beta"
+                    }
+                  },
+                  {
+                    "row": 1,
+                    "column": 2,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[1][2]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "plain"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t(id,v,note) VALUES (1,_utf8mb4'cipher',_latin1'tail'),(2,_utf8'beta','plain');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[1][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_beta"
+          },
+          "deparse": "INSERT INTO t(id,v,note) VALUES (1,_utf8mb4'alpha',_latin1'tail'),(2,_utf8'new_beta','plain');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][2]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "INSERT INTO t(id,v,note) VALUES (1,_utf8mb4'alpha',_latin1'new_tail'),(2,_utf8'beta','plain');"
+        }
+      ],
+      "status": "final"
+    },
+    {
+      "name": "mysql-prefix-charset-insert-set",
+      "sql": "INSERT INTO t SET id = 1, v = _utf8mb4'alpha', note = _latin1'tail';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "dml": {
+                "kind": "insert",
+                "insert_mode": "set",
+                "target_relation": 0,
+                "target_columns": [
+                  {
+                    "ordinal": 0,
+                    "column": "id"
+                  },
+                  {
+                    "ordinal": 1,
+                    "column": "v"
+                  },
+                  {
+                    "ordinal": 2,
+                    "column": "note"
+                  }
+                ],
+                "rows": [
+                  {
+                    "row": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][0]",
+                    "literal": {
+                      "kind": "integer",
+                      "integer_value": 1
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "alpha"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 2,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][2]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t SET id = 1, v = _utf8mb4'cipher', note = _latin1'tail';"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][2]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "INSERT INTO t SET id = 1, v = _utf8mb4'alpha', note = _latin1'new_tail';"
+        }
+      ],
+      "status": "final"
+    },
+    {
+      "name": "mysql-prefix-charset-upsert",
+      "sql": "INSERT INTO t (id, v) VALUES (1, _utf8mb4'alpha') ON DUPLICATE KEY UPDATE v = _latin1'tail';",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "set_list",
+                  "relation": 0,
+                  "column": "v"
+                }
+              ],
+              "dml": {
+                "kind": "insert",
+                "insert_mode": "values",
+                "target_relation": 0,
+                "target_columns": [
+                  {
+                    "ordinal": 0,
+                    "column": "id"
+                  },
+                  {
+                    "ordinal": 1,
+                    "column": "v"
+                  }
+                ],
+                "rows": [
+                  {
+                    "row": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][0]",
+                    "literal": {
+                      "kind": "integer",
+                      "integer_value": 1
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "alpha"
+                    }
+                  }
+                ],
+                "assignments": [
+                  {
+                    "target_field": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].assignment[0]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "cipher"
+          },
+          "deparse": "INSERT INTO t (id, v) VALUES (1, _utf8mb4'cipher') ON DUPLICATE KEY UPDATE v = _latin1'tail';"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].assignment[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_tail"
+          },
+          "deparse": "INSERT INTO t (id, v) VALUES (1, _utf8mb4'alpha') ON DUPLICATE KEY UPDATE v = _latin1'new_tail';"
+        }
+      ],
+      "status": "final"
+    },
+    {
+      "name": "mysql-prefix-charset-unicode-content",
+      "sql": "INSERT INTO t(v1,v2,v3) VALUES (_utf8mb4'张三',_latin1'cafe',N'尾');",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "dml": {
+                "kind": "insert",
+                "insert_mode": "values",
+                "target_relation": 0,
+                "target_columns": [
+                  {
+                    "ordinal": 0,
+                    "column": "v1"
+                  },
+                  {
+                    "ordinal": 1,
+                    "column": "v2"
+                  },
+                  {
+                    "ordinal": 2,
+                    "column": "v3"
+                  }
+                ],
+                "rows": [
+                  {
+                    "row": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][0]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "张三"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][1]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "cafe"
+                    }
+                  },
+                  {
+                    "row": 0,
+                    "column": 2,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[0].insert_cell[0][2]",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "尾"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "芨鏖"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3) VALUES (_utf8mb4'芨鏖',_latin1'cafe',N'尾');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "😀"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3) VALUES (_utf8mb4'😀',_latin1'cafe',N'尾');"
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][1]",
+          "literal": {
+            "kind": "string",
+            "string_value": "new_cafe"
+          },
+          "deparse": "INSERT INTO t(v1,v2,v3) VALUES (_utf8mb4'张三',_latin1'new_cafe',N'尾');"
+        }
+      ],
+      "status": "final"
     }
   ]
 }

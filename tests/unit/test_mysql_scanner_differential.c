@@ -33,6 +33,7 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes_reference(
 	index = 0U;
 	while (input_sql[index] != '\0') {
 		char c;
+		size_t prefix_length;
 
 		c = input_sql[index];
 		if (sqlparser_mysql_is_dash_comment_start(input_sql, index)) {
@@ -82,13 +83,17 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes_reference(
 				}
 				index++;
 			}
-		} else if (state != NULL && sqlparser_mysql_is_n_string_literal(input_sql + index)) {
+		} else if (state != NULL &&
+			   (c == 'N' || c == 'n' || c == '_') &&
+			   (index == 0U || !sqlparser_public_char_is_ident((unsigned char)input_sql[index - 1U])) &&
+			   (prefix_length = sqlparser_dialect_string_prefix_length(SQLPARSER_DIALECT_MYSQL, input_sql + index)) != 0U) {
 			size_t input_start;
 			size_t literal_start;
 
 			input_start = index;
 			literal_start = out.len;
-			status = sqlparser_mysql_copy_n_string_literal(input_sql, &index, &out, out_error);
+			index += prefix_length;
+			status = sqlparser_mysql_copy_string_literal(input_sql, &index, input_sql[index], &out, out_error);
 			if (status == SQLPARSER_STATUS_OK) {
 				status = sqlparser_mysql_finish_string_literal(
 					state,
@@ -151,7 +156,7 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes_reference(
 				index++;
 			}
 		} else {
-			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN");
+			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN_");
 			status = sqlparser_mysql_buffer_append_mem(
 				&out, input_sql + index, end - index, out_error);
 			if (status == SQLPARSER_STATUS_OK) index = end;

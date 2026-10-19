@@ -1,15 +1,15 @@
-# v2.17.7 Release Notes
+# v2.17.8 Release Notes
 
-Version 2.17.7 fixes identifier delimiter metadata loss during assignment rewriting.
+Version 2.17.8 fixes prefixed string recognition and rewriting, and corrects literal ownership.
 
 ## Changes
 
-- Preserve target identifier delimiters and `quoted_identifier` when adding assignments through `name + source_selector`, including subsequent single and batch edits.
-- Retain identifier origin mappings during Dameng SQL-fragment preprocessing and add related JSON regression coverage across all 13 dialect entries.
+- Recognize and rewrite Oracle `U/u` strings and MySQL text character set introducers while retaining prefix semantics.
+- Correct literal ownership for mixed `UESCAPE` and `N` strings and Oracle multi-table INSERT, with related JSON regression coverage.
 
 ## API Compatibility
 
-- Public function signatures, structure layouts, selectors, and calling rules remain unchanged from 2.17.6.
+- Public function signatures, structure layouts, selectors, and calling rules remain unchanged from 2.17.7.
 
 ## Calling Rules
 

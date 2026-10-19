@@ -387,12 +387,12 @@ static int sqlparser_postgresql_national_literal_matches(
 	size_t end)
 {
 	return state != NULL &&
-		sqlparser_dialect_national_literals_match(
+		sqlparser_dialect_national_literals_find(
 			&state->national_literals,
 			ordinal,
 			sql,
 			start,
-			end);
+			end) != NULL;
 }
 
 static int sqlparser_postgresql_is_ident_char(char c)
@@ -748,6 +748,23 @@ static sqlparser_status_t sqlparser_postgresql_preprocess_text(
 	index = 0U;
 	while (input_sql[index] != '\0') {
 		int copied;
+		size_t unicode_end;
+
+		unicode_end = (input_sql[index] == 'U' || input_sql[index] == 'u') ?
+			sqlparser_dialect_unicode_literal_end(input_sql, index) : index;
+		if (unicode_end > index) {
+			int is_string = input_sql[index + 2U] == '\'';
+			for (; index < unicode_end; index++) {
+				status = sqlparser_postgresql_buffer_append_input_char(
+					&out, input_sql, index, out_error);
+				if (status != SQLPARSER_STATUS_OK) {
+					sqlparser_postgresql_buffer_release(&out);
+					return status;
+				}
+			}
+			if (is_string) state->national_literals.literal_count++;
+			continue;
+		}
 
 		copied = sqlparser_postgresql_copy_comment(input_sql, &index, &out, out_error);
 		if (copied < 0) {
