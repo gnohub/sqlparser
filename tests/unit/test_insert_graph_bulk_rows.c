@@ -109,8 +109,11 @@ static void check_graph(sqlparser_handle_t *handle,
 			CHECK(cell.selector.row_index == row && cell.selector.column_index == column);
 			CHECK(cell.selector.item_index == 0U && cell.dml_index == 0U);
 			CHECK(!cell.has_source_field && !cell.has_source_target);
-			if (variant == 9 && row + 1U == rows && column + 1U == width)
-				CHECK(cell.kind == SQLPARSER_GRAPH_VALUE_LITERAL && cell.literal.kind == SQLPARSER_LITERAL_KIND_UNKNOWN);
+			if (variant == 9 && row + 1U == rows && column + 1U == width) {
+				CHECK(cell.kind == SQLPARSER_GRAPH_VALUE_LITERAL && cell.literal.kind == SQLPARSER_LITERAL_KIND_STRING);
+				CHECK(cell.literal.string_type == SQLPARSER_STRING_TYPE_BIT);
+				CHECK(cell.literal.string_value != NULL && strcmp(cell.literal.string_value, "101") == 0);
+			}
 		}
 	}
 	CHECK(sqlparser_export_view_json(handle, 0, &json, &error) == SQLPARSER_STATUS_OK);
@@ -177,6 +180,6 @@ int main(int argc, char **argv)
 	for (variant = 1; variant <= 9; variant++)
 		run_case(SQLPARSER_DIALECT_POSTGRESQL, 33U, 3U, variant, 0);
 	run_case(SQLPARSER_DIALECT_MYSQL, 5000U, 2U, 0, 0);
-	puts("INSERT bulk rows: thresholds, row-major spans, all dialects, fallbacks, unsupported literals and graph OOM retries passed");
+	puts("INSERT bulk rows: thresholds, row-major spans, all dialects, fallbacks, bit literals and graph OOM retries passed");
 	return 0;
 }

@@ -53,7 +53,7 @@ typedef struct {
 	PgQuery__AConst *literal_node;
 	PgQuery__Node *expression_node;
 	ProtobufCMessage *literal_parent;
-	const char *parser_sql;
+	const sqlparser_handle_t *handle;
 	sqlparser_where_literal_view_t *literal_view;
 } sqlparser_where_literal_search_t;
 
@@ -292,6 +292,7 @@ sqlparser_status_t sqlparser_fill_literal_view_from_a_const(
 sqlparser_status_t sqlparser_fill_literal_view_from_a_const_with_sql(
 	const PgQuery__AConst *a_const,
 	const char *parser_sql,
+	const sqlparser_handle_t *handle,
 	sqlparser_literal_view_t *out_literal,
 	sqlparser_error_t *out_error);
 
@@ -299,6 +300,7 @@ sqlparser_status_t sqlparser_fill_literal_view_from_a_const_with_sql_length(
 	const PgQuery__AConst *a_const,
 	const char *parser_sql,
 	size_t parser_sql_length,
+	const sqlparser_handle_t *handle,
 	sqlparser_literal_view_t *out_literal,
 	sqlparser_error_t *out_error);
 

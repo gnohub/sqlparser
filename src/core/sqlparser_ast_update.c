@@ -643,6 +643,7 @@ sqlparser_status_t sqlparser_assignment_by_selector(
 		return sqlparser_fill_literal_view_from_a_const_with_sql(
 			value_node->a_const,
 			sqlparser_effective_parser_sql(handle),
+			handle,
 			&out_assignment->literal,
 			out_error);
 	}

@@ -2,6 +2,36 @@
 
 This file records the regression cases covered by `tests/cases/sql_batch_input.json`. For every final case, the runner requires unchanged SQL to deparse byte for byte, compares the actual View with the expected JSON structure, and executes each patch check independently. A check containing `batch` submits all its members in one apply call. Patched SQL must match `patch.deparse` byte for byte, remain identical after a fresh parse and second deparse, and produce the same View from the patched and freshly parsed handles. When a case provides `bind_occurrences`, the runner also compares `position`, `kind`, `key`, and original `sql` item by item for the source SQL and every patched SQL; repeated keys remain separate and `position` is continuous across the full SQL text.
 
+## Literal String-Type Read/Write Contract
+
+The 13 existing JSON fixtures contain 73 positive `*-literal-type-*` cases and 284 independent typed-literal patch checks. Another 336 existing cases have type-reading assertions.
+
+- `string_type` in both `sqlparser_literal_view_t` and `sqlparser_literal_value_t` occupies one byte. Codes must be distinct; `AUTO = 0` is an input policy, not a concrete read type. No one-byte increase in the enclosing structure size is assumed.
+- `literal.string_type` uses symbolic names corresponding to `SQLPARSER_STRING_TYPE_` plus the uppercase name; fixtures do not assign numeric codes. Omission and explicit `auto` retain existing rewrite rules. Explicit `plain` emits ordinary text; other types select the requested form. Existing default normalization of Q/NQ, Unicode escapes and dollar quoting is retained.
+- `literal_types` checks type and content through C readers without weakening exact View comparison. `reader` selects literal, insert_cell, assignment, where_literal, or a QueryGraph value/cell/assignment/session/like_escape reader. `statement` and `index` are zero-based; insert_cell also requires `column`. After a patch, both the patched and freshly parsed handles are checked.
+- Values remain text parameters with only necessary SQL escaping, not charset conversion or binary encoding/decoding. For example, hex input `4142` produces `X'4142'`; bit input `0101` produces `B'0101'`. Explicit types override the original form. Unchanged neighbors and equal contents with different prefixes are checked separately.
+- The runner submits typed-literal inputs and checks type and content item by item. Hexadecimal and bit forms are read as literals, not bind parameters.
+
+| Entry | New cases | New patch checks | Type coverage |
+| --- | ---: | ---: | --- |
+| PostgreSQL | 7 | 30 | N, E, U&, dollar quoting, X, B |
+| MySQL | 19 | 74 | N, X/0x, B/0b, charset introducers and combinations |
+| Oracle | 5 | 20 | N, U, Q, NQ |
+| SQL Server | 3 | 10 | N, 0x |
+| Dameng | 5 | 20 | N, Q, NQ, 0x |
+| Vastbase Oracle | 4 | 15 | N, Q, NQ |
+| Vastbase MySQL | 2 | 5 | N |
+| Vastbase PostgreSQL | 3 | 10 | N, dollar quoting |
+| Vastbase SQLServer | 3 | 10 | N, 0x |
+| KingbaseES Oracle | 6 | 25 | N, Q, NQ, U&, dollar quoting |
+| KingbaseES MySQL | 6 | 25 | N, X/0x, B/0b |
+| KingbaseES PostgreSQL | 7 | 30 | N, E, U&, dollar quoting, X, B |
+| KingbaseES SQLServer | 3 | 10 | N, 0x |
+
+MySQL covers `_utf8`, `_utf8mb3`, `_utf8mb4`, `_latin1` and `_binary` text, plus `_utf8mb4` / `_binary` with X, 0x, B and 0b. It does not assume every charset/form combination is valid in every dialect. Prefix case, Q delimiters, dollar tags and UESCAPE characters do not receive separate codes. Existing cases cover applicable SELECT, INSERT, UPDATE, DELETE, MERGE, INSERT ALL/FIRST, expression, CTE, subquery, DDL, session and LIKE ESCAPE readers.
+
+Syntax references: [MySQL introducers](https://dev.mysql.com/doc/refman/8.4/en/charset-introducer.html), [hex literals](https://dev.mysql.com/doc/refman/8.4/en/hexadecimal-literals.html), [bit literals](https://dev.mysql.com/doc/refman/8.4/en/bit-value-literals.html), [PostgreSQL lexical syntax](https://www.postgresql.org/docs/17/sql-syntax-lexical.html), [Oracle literals](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Literals.html), [Oracle OCI U form](https://docs.oracle.com/en/database/oracle/oracle-database/19/nlspg/programming-with-unicode.html), [SQL Server constants](https://learn.microsoft.com/en-us/sql/t-sql/data-types/constants-transact-sql), [Dameng constants](https://eco.dameng.com/document/dm/zh-cn/pm/dm_sql-introduction.html), [KingbaseES V8 constants](https://help.kingbase.com.cn/v8/development/sql-plsql/sql/datatype.html), [KingbaseES MySQL literals](https://help.kingbase.com.cn/v9.3.11/development/application-develop-guide/reference/mysql/structure_language/literal_values.html). Vastbase reuses forms already established by each compatibility entry's fixtures rather than inheriting all syntax from another dialect.
+
 ## String Prefixes and Unicode Escapes
 
 The `*-prefix-*` group contains 89 positive cases and 255 independent single-patch checks, using the existing JSON runner and typed literal parameters without new public fields or test entry points.
@@ -45,7 +75,7 @@ Syntax references: PostgreSQL [identifiers](https://www.postgresql.org/docs/17/s
 
 ## Matrix Counts and Session Regression
 
-The fixture contains 308 cases with `status = "final"` and 947 independent
+The fixture contains 315 cases with `status = "final"` and 977 independent
 patch checks. Thirty-four cases and 47 patch checks contain bind-occurrence
 assertions. Expected View JSON contains
 statement-level `query_graph.session` output in 32 cases: 5 schema/session

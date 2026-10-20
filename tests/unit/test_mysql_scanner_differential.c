@@ -34,6 +34,9 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes_reference(
 	while (input_sql[index] != '\0') {
 		char c;
 		size_t prefix_length;
+		int encoded = sqlparser_mysql_copy_encoded_literal(input_sql, &index, &out, state, out_error);
+		if (encoded < 0) { sqlparser_mysql_buffer_release(&out); return out_error != NULL ? out_error->code : SQLPARSER_STATUS_PARSE_ERROR; }
+		if (encoded > 0) continue;
 
 		c = input_sql[index];
 		if (sqlparser_mysql_is_dash_comment_start(input_sql, index)) {
@@ -102,6 +105,8 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes_reference(
 					input_sql + input_start,
 					index - input_start,
 					out_error);
+				if (status == SQLPARSER_STATUS_OK)
+					status = sqlparser_mysql_buffer_mark_source_identifier(&out, literal_start, input_sql + input_start, index - input_start, out_error);
 			}
 		} else if (c == '`') {
 			status = sqlparser_mysql_copy_backtick_identifier(input_sql, &index, &out, out_error);
@@ -156,7 +161,7 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes_reference(
 				index++;
 			}
 		} else {
-			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN_");
+			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN_0xXbB");
 			status = sqlparser_mysql_buffer_append_mem(
 				&out, input_sql + index, end - index, out_error);
 			if (status == SQLPARSER_STATUS_OK) index = end;

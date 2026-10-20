@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.17.9
+
+- Add one-byte `string_type` fields to literal read/write structures to report string types and explicitly select rewrite forms. The default retains existing rewrite rules.
+- Support reading and rewriting charset introducers combined with hexadecimal and bit literals. Payloads remain textual, without charset conversion or binary encoding/decoding.
+- No public functions are added. Callers must recompile and zero-initialize literal input structures.
+
 ## 2.17.8
 
 - Recognize and rewrite Oracle `U/u` strings and MySQL text character set introducers while retaining prefix semantics.

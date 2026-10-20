@@ -2,6 +2,36 @@
 
 本文件记录 `tests/cases/sql_batch_input.json` 覆盖的回归用例。对每条 final 用例，runner 验证未修改 SQL 的反解析结果与输入逐字节一致、实际 View 与期望 JSON 结构相等，并独立执行每个 patch 检查项；含 `batch` 的检查项一次提交其全部成员。patch 后 SQL 必须与 `patch.deparse` 逐字节一致，重新解析后再次反解析仍须一致，且 patch handle 与重新解析 handle 的 View 输出必须一致。用例提供 `bind_occurrences` 时，runner 还会对原 SQL 及每个 patch 后 SQL 的 `position`、`kind`、`key` 和原始 `sql` 逐项精确校验，重复 key 不合并，`position` 按整段 SQL 连续编号。
 
+## 字面量字符串类型读写合同
+
+13 个现有 JSON 夹具包含 73 条 `*-literal-type-*` 正例和 284 个独立 typed literal patch 检查，并为 336 条既有用例补充类型读取断言。
+
+- `sqlparser_literal_view_t` 和 `sqlparser_literal_value_t` 的 `string_type` 占一个字节。类型代码必须可区分；`AUTO = 0` 供输入使用，不作为具体读取类型。不对整个结构体的大小作一字节增量假设。
+- JSON 的 `literal.string_type` 使用符号名称，对应 `SQLPARSER_STRING_TYPE_` 加大写名称；数值编码不写入夹具。省略该项与显式 `auto` 沿用既有改写规则，显式 `plain` 输出普通字符串，其他类型按指定形式输出。Q/NQ、Unicode 转义和 dollar quoting 的默认规范化保持原有行为。
+- `literal_types` 逐项检查 C 读取接口的类型和内容，不改变原有完整 View 比较。`reader` 指定 literal、insert_cell、assignment、where_literal 或 QueryGraph 的 value/cell/assignment/session/like_escape 入口；`statement` 和 `index` 从零开始，insert_cell 另带 `column`。patch 后对原 handle 和重新解析的 handle 分别读取。
+- 字符串内容沿用文本参数；只执行生成合法 SQL 所需的转义，不进行字符集转换或二进制编解码。例如 hex 输入 `4142` 输出 `X'4142'`，bit 输入 `0101` 输出 `B'0101'`。显式类型覆盖原类型，未修改的相邻字面量及同内容、不同前缀的字面量分别检查。
+- 驱动通过 typed literal 参数提交改写，逐项校验类型与内容；十六进制和位串按字面量读取，不作为绑定参数。
+
+| 入口 | 新用例 | 新 patch 检查 | 新类型覆盖 |
+| --- | ---: | ---: | --- |
+| PostgreSQL | 7 | 30 | N、E、U&、dollar quoting、X、B |
+| MySQL | 19 | 74 | N、X/0x、B/0b、字符集引入符及组合 |
+| Oracle | 5 | 20 | N、U、Q、NQ |
+| SQL Server | 3 | 10 | N、0x |
+| 达梦 | 5 | 20 | N、Q、NQ、0x |
+| Vastbase Oracle | 4 | 15 | N、Q、NQ |
+| Vastbase MySQL | 2 | 5 | N |
+| Vastbase PostgreSQL | 3 | 10 | N、dollar quoting |
+| Vastbase SQLServer | 3 | 10 | N、0x |
+| KingbaseES Oracle | 6 | 25 | N、Q、NQ、U&、dollar quoting |
+| KingbaseES MySQL | 6 | 25 | N、X/0x、B/0b |
+| KingbaseES PostgreSQL | 7 | 30 | N、E、U&、dollar quoting、X、B |
+| KingbaseES SQLServer | 3 | 10 | N、0x |
+
+MySQL 引入符覆盖 `_utf8`、`_utf8mb3`、`_utf8mb4`、`_latin1`、`_binary` 文本，以及 `_utf8mb4` / `_binary` 与 X、0x、B、0b 的组合；不将所有字符集与所有方言作笛卡尔积。前缀大小写、Q 分隔符、dollar tag 和 UESCAPE 字符不作为独立类型代码。既有用例补充 SELECT、INSERT、UPDATE、DELETE、MERGE、INSERT ALL/FIRST、表达式、CTE、子查询、DDL、session 及 LIKE ESCAPE 的适用入口。
+
+语法依据：[MySQL 引入符](https://dev.mysql.com/doc/refman/8.4/en/charset-introducer.html)、[十六进制](https://dev.mysql.com/doc/refman/8.4/en/hexadecimal-literals.html)、[位串](https://dev.mysql.com/doc/refman/8.4/en/bit-value-literals.html)、[PostgreSQL 词法](https://www.postgresql.org/docs/17/sql-syntax-lexical.html)、[Oracle 字面量](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Literals.html)、[Oracle OCI 的 U 形式](https://docs.oracle.com/en/database/oracle/oracle-database/19/nlspg/programming-with-unicode.html)、[SQL Server 常量](https://learn.microsoft.com/en-us/sql/t-sql/data-types/constants-transact-sql)、[达梦常量](https://eco.dameng.com/document/dm/zh-cn/pm/dm_sql-introduction.html)、[KingbaseES V8 常量](https://help.kingbase.com.cn/v8/development/sql-plsql/sql/datatype.html)、[KingbaseES MySQL 常量](https://help.kingbase.com.cn/v9.3.11/development/application-develop-guide/reference/mysql/structure_language/literal_values.html)。Vastbase 仅沿用各兼容入口已有夹具确认的形式，不自动继承其他方言的全部语法。
+
 ## 字符串前缀与 Unicode 转义
 
 `*-prefix-*` 包含 89 条正例、255 个独立单项 patch 检查，使用现有 JSON 驱动和 typed literal 参数，不新增公共字段或测试入口。
@@ -45,7 +75,7 @@ Unicode 转义字符串经过 AST 输出时沿用既有规范化，可输出为�
 
 ## 矩阵统计与 session 回归
 
-夹具包含 308 条 `status = "final"` 用例和 947 个独立 patch 检查项；34 条用例以及 47 个 patch 检查项含 bind occurrence 断言。32 条用例的期望 View 包含 statement 级 `query_graph.session`：5 条 schema/session 用例和 `PG-001` 至 `PG-027`；这 32 条用例均至少包含一个非空 session 投影。
+夹具包含 315 条 `status = "final"` 用例和 977 个独立 patch 检查项；34 条用例以及 47 个 patch 检查项含 bind occurrence 断言。32 条用例的期望 View 包含 statement 级 `query_graph.session`：5 条 schema/session 用例和 `PG-001` 至 `PG-027`；这 32 条用例均至少包含一个非空 session 投影。
 
 View 校验采用 JSON 结构相等比较，对象键顺序和格式空白不参与比较；session 投影的 action、item scope、target kind、name 及 value 字段均属于比较范围。
 

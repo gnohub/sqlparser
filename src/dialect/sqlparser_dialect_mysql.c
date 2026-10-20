@@ -2472,6 +2472,53 @@ static sqlparser_status_t sqlparser_mysql_copy_backtick_identifier(
 	return SQLPARSER_STATUS_PARSE_ERROR;
 }
 
+/* Encode binary spellings as text-bearing constants, retaining their source
+ * token in the existing literal-owner records. Payload bytes are not decoded. */
+static int sqlparser_mysql_copy_encoded_literal(
+	const char *input, size_t *index, sqlparser_mysql_buffer_t *out,
+	sqlparser_mysql_state_t *state, sqlparser_error_t *out_error)
+{
+	size_t start = *index, pos = start, name_end, begin, end, output_start;
+	int bit, quoted, binary_text = 0;
+	sqlparser_status_t status;
+	if (state == NULL || (start > 0U && sqlparser_public_char_is_ident((unsigned char)input[start - 1U]))) return 0;
+	if (input[pos] == '_') {
+		pos++;
+		while (sqlparser_public_char_is_ident((unsigned char)input[pos])) pos++;
+		name_end = pos;
+		pos = sqlparser_public_skip_space(input, pos);
+		if ((input[pos] == '\'' || input[pos] == '"') && name_end - start == 7U &&
+		    (input[start + 1U] | 32) == 'b' && (input[start + 2U] | 32) == 'i' &&
+		    (input[start + 3U] | 32) == 'n' && (input[start + 4U] | 32) == 'a' &&
+		    (input[start + 5U] | 32) == 'r' && (input[start + 6U] | 32) == 'y') binary_text = 1;
+	}
+	quoted = (input[pos] == 'X' || input[pos] == 'x' || input[pos] == 'B' || input[pos] == 'b') && input[pos + 1U] == '\'';
+	if (!binary_text && !quoted && !(input[pos] == '0' && (input[pos + 1U] == 'x' || input[pos + 1U] == 'X' || input[pos + 1U] == 'b' || input[pos + 1U] == 'B'))) return 0;
+	output_start = out->len;
+	if (binary_text) {
+		end = pos;
+		status = sqlparser_mysql_copy_string_literal(input, &end, input[pos], out, out_error);
+	} else {
+		bit = (input[pos + (quoted ? 0U : 1U)] | 32) == 'b';
+		begin = pos + 2U; end = begin;
+		while (bit ? input[end] == '0' || input[end] == '1' : isxdigit((unsigned char)input[end])) end++;
+		if ((quoted && (input[end] != '\'' || (!bit && ((end - begin) & 1U)))) ||
+		    (!quoted && (end == begin || sqlparser_public_char_is_ident((unsigned char)input[end])))) {
+			sqlparser_error_set_message(out_error, SQLPARSER_STATUS_PARSE_ERROR, "invalid MySQL binary literal"); return -1;
+		}
+		status = sqlparser_mysql_buffer_append_char(out, '\'', out_error);
+		if (status == SQLPARSER_STATUS_OK) status = sqlparser_mysql_buffer_append_raw_mem(out, input + begin, end - begin, out_error);
+		if (status == SQLPARSER_STATUS_OK) status = sqlparser_mysql_buffer_append_char(out, '\'', out_error);
+		if (quoted) end++;
+	}
+	if (status == SQLPARSER_STATUS_OK)
+		status = sqlparser_mysql_finish_string_literal(state, out->data + output_start, out->len - output_start, input + start, end - start, out_error);
+	if (status == SQLPARSER_STATUS_OK)
+		status = sqlparser_mysql_buffer_mark_source_identifier(out, output_start, input + start, end - start, out_error);
+	if (status != SQLPARSER_STATUS_OK) return -1;
+	*index = end; return 1;
+}
+
 static sqlparser_status_t sqlparser_mysql_preprocess_quotes(
 	const char *input_sql,
 	sqlparser_mysql_state_t *state,
@@ -2502,6 +2549,9 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes(
 	while (input_sql[index] != '\0') {
 		char c;
 		size_t prefix_length;
+		int encoded = sqlparser_mysql_copy_encoded_literal(input_sql, &index, &out, state, out_error);
+		if (encoded < 0) { sqlparser_mysql_buffer_release(&out); return out_error != NULL ? out_error->code : SQLPARSER_STATUS_PARSE_ERROR; }
+		if (encoded > 0) continue;
 
 		c = input_sql[index];
 		if (sqlparser_mysql_is_dash_comment_start(input_sql, index)) {
@@ -2557,6 +2607,8 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes(
 					input_sql + input_start,
 					index - input_start,
 					out_error);
+				if (status == SQLPARSER_STATUS_OK)
+					status = sqlparser_mysql_buffer_mark_source_identifier(&out, literal_start, input_sql + input_start, index - input_start, out_error);
 			}
 		} else if (c == '`') {
 			status = sqlparser_mysql_copy_backtick_identifier(input_sql, &index, &out, out_error);
@@ -2608,7 +2660,7 @@ static sqlparser_status_t sqlparser_mysql_preprocess_quotes(
 				index++;
 			}
 		} else {
-			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN_");
+			size_t end = index + 1U + strcspn(input_sql + index + 1U, "'\"`#?/\\-nN_0xXbB");
 			status = sqlparser_mysql_buffer_append_mem(
 				&out, input_sql + index, end - index, out_error);
 			if (status == SQLPARSER_STATUS_OK) index = end;
@@ -16076,6 +16128,7 @@ static sqlparser_status_t sqlparser_mysql_session_emit_span_value(
 		if (decoded != NULL) {
 			value.kind = SQLPARSER_GRAPH_SESSION_VALUE_LITERAL;
 			value.literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+			value.literal.string_type = SQLPARSER_STRING_TYPE_PLAIN;
 			value.literal.string_value = decoded;
 			if (emitter->add_value(
 				    emitter->context,

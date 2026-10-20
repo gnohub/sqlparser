@@ -2479,6 +2479,7 @@ static sqlparser_status_t sqlparser_vastbase_session_emit_span(
 			SQLPARSER_GRAPH_SESSION_VALUE_IDENTIFIER;
 		if (value.kind == SQLPARSER_GRAPH_SESSION_VALUE_LITERAL) {
 			value.literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+			value.literal.string_type = SQLPARSER_STRING_TYPE_PLAIN;
 			value.literal.string_value = decoded;
 		} else {
 			value.text = decoded;

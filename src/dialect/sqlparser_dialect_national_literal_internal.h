@@ -100,6 +100,10 @@ const sqlparser_dialect_national_literal_t *sqlparser_dialect_national_literal_v
 
 size_t sqlparser_dialect_string_prefix_length(
 	sqlparser_dialect_t dialect, const char *sql);
+uint8_t sqlparser_dialect_string_type(const char *sql, size_t length);
+const char *sqlparser_dialect_string_charset(uint8_t type);
+size_t sqlparser_dialect_string_literal_end(
+	sqlparser_dialect_t dialect, const char *sql, size_t start, size_t length);
 size_t sqlparser_dialect_unicode_literal_end(const char *sql, size_t start);
 
 #endif

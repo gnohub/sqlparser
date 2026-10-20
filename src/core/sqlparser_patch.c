@@ -2703,8 +2703,12 @@ static int sqlparser_patch_value_parser_token_length(
 	end = start;
 	switch (constant->val_case) {
 		case PG_QUERY__A__CONST__VAL_SVAL:
+		case PG_QUERY__A__CONST__VAL_BSVAL:
 			if (handle->parser_sql[start] != '\'') {
-				return 0;
+				end = sqlparser_dialect_string_literal_end(SQLPARSER_DIALECT_POSTGRESQL,
+					handle->parser_sql, start, handle->parser_sql_len);
+				if (end <= start) return 0;
+				break;
 			}
 			closed = 0;
 			for (end = start + 1U;
@@ -2907,6 +2911,7 @@ static sqlparser_status_t sqlparser_patch_value_source_span(
 	const sqlparser_selector_t *selector,
 	PgQuery__Node *known_node,
 	ProtobufCMessage *known_parent,
+	int string_forms,
 	size_t *out_start,
 	size_t *out_end,
 	int *out_supported,
@@ -2977,8 +2982,26 @@ static sqlparser_status_t sqlparser_patch_value_source_span(
 		&origin_end,
 		&origin_supported,
 		out_error);
+	if (string_forms && status == SQLPARSER_STATUS_OK && !origin_supported &&
+	    (constant->val_case == PG_QUERY__A__CONST__VAL_SVAL || constant->val_case == PG_QUERY__A__CONST__VAL_BSVAL)) {
+		status = sqlparser_patch_source_origin_span(handle, constant->location, 1U,
+			out_start, &origin_end, &origin_supported, out_error);
+		if (status == SQLPARSER_STATUS_OK && origin_supported) {
+			origin_end = sqlparser_dialect_string_literal_end(handle->dialect, handle->sql, *out_start, handle->sql_len);
+			origin_supported = origin_end > *out_start;
+		}
+	}
 	if (status != SQLPARSER_STATUS_OK || !origin_supported) {
 		return status;
+	}
+	if (string_forms && constant->val_case == PG_QUERY__A__CONST__VAL_SVAL && *out_start > 0U &&
+	    handle->sql[*out_start] == '\'' && (handle->sql[*out_start - 1U] == 'N' || handle->sql[*out_start - 1U] == 'n') &&
+	    (*out_start == 1U || !sqlparser_public_char_is_ident((unsigned char)handle->sql[*out_start - 2U]))) (*out_start)--;
+	if (string_forms && (constant->val_case == PG_QUERY__A__CONST__VAL_SVAL || constant->val_case == PG_QUERY__A__CONST__VAL_BSVAL) &&
+	    sqlparser_dialect_string_literal_end(handle->dialect, handle->sql, *out_start, handle->sql_len) == origin_end) {
+		*out_end = origin_end;
+		*out_supported = 1;
+		return SQLPARSER_STATUS_OK;
 	}
 	switch (constant->val_case) {
 		case PG_QUERY__A__CONST__VAL_SVAL:
@@ -5921,6 +5944,116 @@ static sqlparser_status_t sqlparser_patch_render_string_literal_sql(
 	return SQLPARSER_STATUS_OK;
 }
 
+static sqlparser_status_t sqlparser_patch_render_typed_string_sql(
+	sqlparser_dialect_t dialect, const sqlparser_literal_value_t *value,
+	char **out_sql, sqlparser_error_t *out_error)
+{
+	const char *charset = sqlparser_dialect_string_charset(value->string_type);
+	const char *prefix = "", *suffix = "";
+	const char *text = value->string_value;
+	uint8_t type = value->string_type;
+	char *quoted = NULL, *sql;
+	char delimiter[48];
+	size_t length, prefix_length, suffix_length, charset_length, i;
+	int mysql = sqlparser_dialect_is_mysql_compatible(dialect);
+	int postgres = dialect == SQLPARSER_DIALECT_POSTGRESQL || dialect == SQLPARSER_DIALECT_VASTBASE_POSTGRESQL ||
+		dialect == SQLPARSER_DIALECT_KINGBASE_POSTGRESQL || dialect == SQLPARSER_DIALECT_KINGBASE_ORACLE;
+	int oracle = sqlparser_dialect_is_oracle_or_dameng_compatible(dialect);
+	int raw = 0;
+	sqlparser_status_t status;
+	if (text == NULL) goto invalid;
+	if (charset != NULL) {
+		unsigned form = (type - 13U) % 5U;
+		if (!mysql) goto unsupported;
+		type = form == 0U ? SQLPARSER_STRING_TYPE_PLAIN : (uint8_t)(SQLPARSER_STRING_TYPE_HEX + form - 1U);
+	}
+	switch (type) {
+		case SQLPARSER_STRING_TYPE_AUTO:
+		case SQLPARSER_STRING_TYPE_PLAIN: break;
+		case SQLPARSER_STRING_TYPE_NATIONAL: prefix = "N"; break;
+		case SQLPARSER_STRING_TYPE_ORACLE_U:
+			if (dialect != SQLPARSER_DIALECT_ORACLE) goto unsupported;
+			prefix = "U"; break;
+		case SQLPARSER_STRING_TYPE_ALTERNATIVE:
+		case SQLPARSER_STRING_TYPE_NATIONAL_ALTERNATIVE:
+			if (!oracle) goto unsupported;
+			prefix = type == SQLPARSER_STRING_TYPE_ALTERNATIVE ? "q'[" : "nq'[";
+			suffix = "]'"; raw = 1;
+			if (strstr(text, suffix) != NULL) {
+				static const char delimiters[] = "!~^#|%/";
+				for (i = 0U; delimiters[i] != '\0'; i++) {
+					char close[3] = {delimiters[i], '\'', '\0'};
+					if (strstr(text, close) == NULL) break;
+				}
+				if (delimiters[i] == '\0') goto invalid;
+				(void)snprintf(delimiter, sizeof(delimiter), "%sq'%c", type == SQLPARSER_STRING_TYPE_NATIONAL_ALTERNATIVE ? "n" : "", delimiters[i]);
+				prefix = delimiter;
+				delimiter[16] = delimiters[i]; delimiter[17] = '\''; delimiter[18] = '\0'; suffix = delimiter + 16;
+			}
+			break;
+		case SQLPARSER_STRING_TYPE_ESCAPE:
+			if (!postgres) goto unsupported;
+			prefix = "E"; break;
+		case SQLPARSER_STRING_TYPE_UNICODE_ESCAPE:
+			if (!postgres) goto unsupported;
+			prefix = "U&"; break;
+		case SQLPARSER_STRING_TYPE_DOLLAR:
+			if (!postgres) goto unsupported;
+			prefix = suffix = "$$"; raw = 1;
+			if (strstr(text, "$$") != NULL) {
+				for (i = 0U;; i++) {
+					(void)snprintf(delimiter, sizeof(delimiter), "$literal%lu$", (unsigned long)i);
+					if (strstr(text, delimiter) == NULL) break;
+				}
+				prefix = suffix = delimiter;
+			}
+			break;
+		case SQLPARSER_STRING_TYPE_HEX:
+		case SQLPARSER_STRING_TYPE_BIT:
+			if (!mysql && !postgres) goto unsupported;
+			prefix = type == SQLPARSER_STRING_TYPE_HEX ? "X'" : "B'"; suffix = "'"; raw = 1; break;
+		case SQLPARSER_STRING_TYPE_HEX_0X:
+			if (!mysql && !sqlparser_dialect_is_sqlserver_compatible(dialect) && dialect != SQLPARSER_DIALECT_DAMENG) goto unsupported;
+			prefix = "0x"; raw = 1; break;
+		case SQLPARSER_STRING_TYPE_BIT_0B:
+			if (!mysql) goto unsupported;
+			prefix = "0b"; raw = 1; break;
+		default: goto invalid;
+	}
+	length = strlen(text);
+	if (type >= SQLPARSER_STRING_TYPE_HEX && type <= SQLPARSER_STRING_TYPE_BIT_0B) {
+		for (i = 0U; i < length; i++) {
+			if (type >= SQLPARSER_STRING_TYPE_BIT ? text[i] != '0' && text[i] != '1' : !isxdigit((unsigned char)text[i])) goto invalid;
+		}
+		if ((mysql && type == SQLPARSER_STRING_TYPE_HEX && (length & 1U)) ||
+		    ((type == SQLPARSER_STRING_TYPE_HEX_0X || type == SQLPARSER_STRING_TYPE_BIT_0B) && length == 0U)) goto invalid;
+	}
+	if (!raw) {
+		status = sqlparser_patch_render_string_literal_sql(text,
+			mysql || type == SQLPARSER_STRING_TYPE_ESCAPE || type == SQLPARSER_STRING_TYPE_UNICODE_ESCAPE,
+			&quoted, out_error);
+		if (status != SQLPARSER_STATUS_OK) return status;
+		text = quoted; length = strlen(text);
+	}
+	prefix_length = strlen(prefix); suffix_length = strlen(suffix);
+	charset_length = charset != NULL ? strlen(charset) + 1U + (type == SQLPARSER_STRING_TYPE_PLAIN ? 0U : 1U) : 0U;
+	if (length > SIZE_MAX - prefix_length - suffix_length - charset_length - 1U) {
+		free(quoted); sqlparser_error_set_message(out_error, SQLPARSER_STATUS_RESOURCE_LIMIT, "literal SQL is too large"); return SQLPARSER_STATUS_RESOURCE_LIMIT;
+	}
+	sql = (char *)malloc(charset_length + prefix_length + length + suffix_length + 1U);
+	if (sql == NULL) { free(quoted); sqlparser_error_set_message(out_error, SQLPARSER_STATUS_NO_MEMORY, "out of memory"); return SQLPARSER_STATUS_NO_MEMORY; }
+	i = 0U;
+	if (charset != NULL) { sql[i++] = '_'; memcpy(sql + i, charset, strlen(charset)); i += strlen(charset); if (type != SQLPARSER_STRING_TYPE_PLAIN) sql[i++] = ' '; }
+	memcpy(sql + i, prefix, prefix_length); i += prefix_length;
+	memcpy(sql + i, text, length); i += length;
+	memcpy(sql + i, suffix, suffix_length); sql[i + suffix_length] = '\0';
+	free(quoted); *out_sql = sql; return SQLPARSER_STATUS_OK;
+unsupported:
+	sqlparser_error_set_message(out_error, SQLPARSER_STATUS_UNSUPPORTED, "string_type is not supported by this dialect"); return SQLPARSER_STATUS_UNSUPPORTED;
+invalid:
+	sqlparser_error_set_message(out_error, SQLPARSER_STATUS_INVALID_ARGUMENT, "string_type or string literal content is invalid"); return SQLPARSER_STATUS_INVALID_ARGUMENT;
+}
+
 static sqlparser_status_t sqlparser_patch_render_literal_sql(
 	sqlparser_dialect_t dialect,
 	const sqlparser_literal_value_t *value,
@@ -5944,6 +6077,8 @@ static sqlparser_status_t sqlparser_patch_render_literal_sql(
 			*out_sql = sqlparser_strdup("NULL");
 			break;
 		case SQLPARSER_LITERAL_KIND_STRING:
+			if (value->string_type != SQLPARSER_STRING_TYPE_AUTO)
+				return sqlparser_patch_render_typed_string_sql(dialect, value, out_sql, out_error);
 			return sqlparser_patch_render_string_literal_sql(value->string_value,
 				sqlparser_dialect_is_mysql_compatible(dialect), out_sql, out_error);
 		case SQLPARSER_LITERAL_KIND_INTEGER:
@@ -6182,7 +6317,7 @@ static sqlparser_status_t sqlparser_patch_inherit_string_prefix(
 	char *sql;
 
 	if (patch->op != SQLPARSER_PATCH_REPLACE || patch->literal == NULL ||
-	    patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING ||
+	    patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO ||
 	    in_out_sql == NULL || *in_out_sql == NULL ||
 	    source_start >= source_end || source_end > handle->sql_len) {
 		return SQLPARSER_STATUS_OK;
@@ -8809,6 +8944,7 @@ static sqlparser_status_t sqlparser_patch_plan_surface_edit_with_oracle_batch(
 			handle,
 			&value_selector,
 			known_node, known_parent,
+			patch->literal != NULL && patch->literal->kind == SQLPARSER_LITERAL_KIND_STRING && patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO,
 			&source_start,
 			&source_end,
 			&span_supported,
@@ -8852,6 +8988,7 @@ static sqlparser_status_t sqlparser_patch_plan_surface_edit_with_oracle_batch(
 			handle,
 			&value_selector,
 			NULL, NULL,
+			0,
 			&source_start,
 			&source_end,
 			&span_supported,
@@ -8877,6 +9014,7 @@ static sqlparser_status_t sqlparser_patch_plan_surface_edit_with_oracle_batch(
 			handle,
 			&selector,
 			NULL, NULL,
+			0,
 			&source_start,
 			&source_end,
 			&span_supported,
@@ -9589,6 +9727,18 @@ static sqlparser_status_t sqlparser_patch_replace(
 		return SQLPARSER_STATUS_INVALID_ARGUMENT;
 	}
 	selector = *parsed_selector;
+	if (patch->literal != NULL && patch->literal->kind == SQLPARSER_LITERAL_KIND_STRING &&
+	    patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO) {
+		sqlparser_patch_t rendered_patch = *patch;
+		char *sql = NULL;
+		status = sqlparser_patch_render_structured_sql(handle, patch, patch->sql, &sql, out_error);
+		if (status != SQLPARSER_STATUS_OK) return status;
+		rendered_patch.literal = NULL;
+		rendered_patch.sql = sql;
+		status = sqlparser_patch_replace(handle, &rendered_patch, parsed_selector, out_error);
+		free(sql);
+		return status;
+	}
 
 	switch (selector.kind) {
 		case SQLPARSER_SELECTOR_KIND_RELATION:
@@ -11724,7 +11874,7 @@ static sqlparser_status_t sqlparser_patch_native_string_target(
 	*out_supported = 0;
 	if (patch->op != SQLPARSER_PATCH_REPLACE || patch->bind != NULL ||
 	    patch->source_selector != NULL ||
-	    (!source_verified && (patch->literal != NULL ? patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->sql != NULL :
+	    (!source_verified && (patch->literal != NULL ? patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO || patch->sql != NULL :
 	     (selector->kind != SQLPARSER_SELECTOR_KIND_SELECT_TARGET &&
 	      selector->kind != SQLPARSER_SELECTOR_KIND_INSERT_CELL) || patch->sql == NULL ||
 	     patch->sql[0] != '\'' || !sqlparser_patch_portable_literal_sql(handle, patch->sql))))
@@ -13117,7 +13267,7 @@ static sqlparser_status_t sqlparser_patch_try_readonly_insert_strings(
 		    patch->default_sql != NULL || patch->source_selector != NULL ||
 		    patch->bind != NULL || patch->bool_operator != 0 ||
 		    (patch->literal != NULL ?
-			patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->sql != NULL :
+			patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO || patch->sql != NULL :
 			patch->sql == NULL || patch->sql[0] != '\'' ||
 			(!(raw_plain = sqlparser_patch_plain_ascii_string_sql(patch->sql)) &&
 			 !sqlparser_patch_portable_literal_sql(handle, patch->sql)))) {
@@ -13252,7 +13402,7 @@ static sqlparser_status_t sqlparser_patch_try_wire_insert_strings(
             patch->default_sql != NULL || patch->source_selector != NULL ||
             patch->bind != NULL || patch->bool_operator != 0 ||
             (patch->literal != NULL ?
-                patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->sql != NULL :
+                patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO || patch->sql != NULL :
                 patch->sql == NULL || !(raw_plain = sqlparser_patch_plain_ascii_string_sql(patch->sql))))
             return SQLPARSER_STATUS_OK;
         if (patch->literal != NULL || !raw_plain) all_raw_plain = 0;
@@ -13346,7 +13496,7 @@ static sqlparser_status_t sqlparser_patch_try_wire_scalar_insert_strings(
             patch->default_sql != NULL || patch->source_selector != NULL ||
             patch->bind != NULL || patch->bool_operator != 0 ||
             (patch->literal != NULL ?
-                patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->sql != NULL :
+                patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO || patch->sql != NULL :
                 patch->sql == NULL || !(raw_plain = sqlparser_patch_plain_ascii_string_sql(patch->sql))))
             return SQLPARSER_STATUS_OK;
         if (patch->literal != NULL || !raw_plain) all_raw_plain = 0;
@@ -13459,8 +13609,8 @@ static size_t sqlparser_patch_input_strings(const sqlparser_patch_t *patch,
 }
 
 static sqlparser_status_t sqlparser_patch_snapshot_inputs(
-	const sqlparser_patch_list_t *patches, sqlparser_patch_list_t *copy,
-	void **out_storage, sqlparser_error_t *out_error)
+	const sqlparser_handle_t *handle, const sqlparser_patch_list_t *patches, sqlparser_patch_list_t *copy,
+	void **out_storage, int *out_explicit_types, sqlparser_error_t *out_error)
 {
 	size_t total, i, j, n, len;
 	sqlparser_patch_input_t *inputs;
@@ -13470,10 +13620,18 @@ static sqlparser_status_t sqlparser_patch_snapshot_inputs(
 	const char *copied[8];
 
 	*out_storage = NULL;
+	*out_explicit_types = 0;
 	if (patches->count > SIZE_MAX / (sizeof(*inputs) + sizeof(*items))) goto no_memory;
 	total = patches->count * (sizeof(*inputs) + sizeof(*items));
 	for (i = 0U; i < patches->count; i++) {
 		n = sqlparser_patch_input_strings(&patches->items[i], strings);
+		if (patches->items[i].literal != NULL && patches->items[i].literal->kind == SQLPARSER_LITERAL_KIND_STRING &&
+		    patches->items[i].literal->string_type != SQLPARSER_STRING_TYPE_AUTO) {
+			sqlparser_status_t status = sqlparser_validate_handle_sql_input(
+				handle, patches->items[i].literal->string_value, "literal content", out_error);
+			if (status != SQLPARSER_STATUS_OK) return status;
+			*out_explicit_types = 1;
+		}
 		for (j = 0U; j < n; j++) {
 			if (strings[j] == NULL) continue;
 			len = strlen(strings[j]) + 1U;
@@ -13554,7 +13712,7 @@ static sqlparser_status_t sqlparser_patch_try_readonly_oracle_strings(
 		    patch->default_sql != NULL || patch->source_selector != NULL ||
 		    patch->bind != NULL || patch->bool_operator != 0 ||
 		    (patch->literal != NULL ?
-			patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING ||
+			patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO ||
 			patch->literal->string_value == NULL || patch->sql != NULL :
 			patch->sql == NULL || !sqlparser_patch_plain_ascii_string_sql(patch->sql)) ||
 		    !sqlparser_patch_parse_insert_cell_selector(patch->selector, &selector) ||
@@ -13619,6 +13777,7 @@ sqlparser_status_t sqlparser_apply_patch(
 	sqlparser_oracle_batch_outcome_t oracle_batch_outcome;
 	sqlparser_patch_list_t input_copy;
 	void *input_storage = NULL;
+	int explicit_types = 0;
 
 	sqlparser_error_clear(out_error);
 	if (handle == NULL || handle->failed || patches == NULL ||
@@ -13655,7 +13814,7 @@ sqlparser_status_t sqlparser_apply_patch(
 		handle, patches, &readonly_handled, out_error);
 	if (status != SQLPARSER_STATUS_OK) goto failed;
 	if (readonly_handled) return SQLPARSER_STATUS_OK;
-	status = sqlparser_patch_snapshot_inputs(patches, &input_copy, &input_storage, out_error);
+	status = sqlparser_patch_snapshot_inputs(handle, patches, &input_copy, &input_storage, &explicit_types, out_error);
 	if (status != SQLPARSER_STATUS_OK) goto failed;
 	patches = &input_copy;
     status = sqlparser_handle_promote_compact(handle, out_error);
@@ -13690,8 +13849,8 @@ sqlparser_status_t sqlparser_apply_patch(
 	handle->patch_batch_flags &= ~SQLPARSER_PATCH_BATCH_ACTIVE;
 	if (status != SQLPARSER_STATUS_OK) goto failed;
 	status = sqlparser_patch_validate_insert_column_shapes(handle, patches, out_error);
-	if (status == SQLPARSER_STATUS_OK &&
-	    (handle->patch_batch_flags & SQLPARSER_PATCH_BATCH_MULTI_INSERT_DIRTY) != 0U) {
+	if (status == SQLPARSER_STATUS_OK && (explicit_types ||
+	    (handle->patch_batch_flags & SQLPARSER_PATCH_BATCH_MULTI_INSERT_DIRTY) != 0U)) {
 		status = sqlparser_patch_materialize_current_sql(handle, &surface_edits,
 			&surface_complete, out_error);
 	}

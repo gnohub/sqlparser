@@ -10,6 +10,7 @@
 #include "../dialect/sqlparser_dialect_dml_result_internal.h"
 #include "../dialect/sqlparser_dialect_internal.h"
 #include "../dialect/sqlparser_dialect_multi_insert_internal.h"
+#include "../dialect/sqlparser_dialect_national_literal_internal.h"
 #include "../dialect/sqlparser_dialect_oracle_internal.h"
 #include "sqlparser_ast_internal.h"
 #include "sqlparser_bind_occurrence_internal.h"
@@ -5805,6 +5806,7 @@ typedef struct {
 	int has_bind_sql;
 	size_t bind_position;
 	int has_bind_position;
+	uint8_t literal_string_type;
 } sqlparser_graph_session_value_cache_t;
 
 typedef struct {
@@ -7913,6 +7915,7 @@ static int sqlparser_graph_session_add_value(
 	memset(value, 0, sizeof(*value));
 	value->kind = input->kind;
 	value->literal_kind = input->literal.kind;
+	value->literal_string_type = input->literal.string_type;
 	value->literal_integer = input->literal.integer_value;
 	value->literal_boolean = input->literal.boolean_value;
 	value->literal_quoted_identifier = input->literal.quoted_identifier;
@@ -8187,6 +8190,7 @@ static int sqlparser_graph_session_add_ast_value(
 		status = sqlparser_fill_literal_view_from_a_const_with_sql(
 			node->a_const,
 			sqlparser_effective_parser_sql(build->handle),
+			build->handle,
 			&value.literal,
 			out_error);
 		if (status == SQLPARSER_STATUS_OK &&
@@ -13757,6 +13761,7 @@ static int sqlparser_graph_like_escape_from_node(
 			escape_node->a_const,
 			build != NULL ? build->literal_parser_sql : NULL,
 			build != NULL ? build->literal_parser_sql_length : 0U,
+			build != NULL ? build->handle : NULL,
 			&out_escape->literal,
 			out_error);
 		return status == SQLPARSER_STATUS_OK ? 0 : -1;
@@ -13828,6 +13833,7 @@ static int sqlparser_graph_value_from_node(
 			value_node->a_const,
 			build != NULL ? build->literal_parser_sql : NULL,
 			build != NULL ? build->literal_parser_sql_length : 0U,
+			build != NULL ? build->handle : NULL,
 			&out_value->literal,
 			NULL);
 	} else if (value_node->node_case == PG_QUERY__NODE__NODE_PARAM_REF && value_node->param_ref != NULL) {
@@ -20991,6 +20997,7 @@ static int sqlparser_graph_add_insert_literal_cell(
 		literal,
 		build->literal_parser_sql,
 		build->literal_parser_sql_length,
+		build->handle,
 		&cell->payload.literal,
 		NULL);
 	*out_cell_index = global_index - build->statement->dml_cell_offset;
@@ -21037,6 +21044,7 @@ static void sqlparser_graph_add_insert_literal_rows(
 				row->items[column_index]->a_const,
 				build->literal_parser_sql,
 				build->literal_parser_sql_length,
+				build->handle,
 				&cell->payload.literal,
 				NULL);
 			*indices++ = cell_index++;
@@ -21260,6 +21268,7 @@ static int sqlparser_graph_add_insert_mixed_rows(
 					value->a_const,
 					build->literal_parser_sql,
 					build->literal_parser_sql_length,
+					build->handle,
 					&cell->payload.literal,
 					NULL);
 				cell_index = cache->dml_cell_count -
@@ -21898,6 +21907,8 @@ static int sqlparser_graph_add_multi_insert_dml_cell(
 					sqlparser_free_proto_node(node);
 					return -1;
 				}
+				if (cell.literal.kind == SQLPARSER_LITERAL_KIND_STRING && public_sql != NULL)
+					cell.literal.string_type = sqlparser_dialect_string_type(public_sql, strlen(public_sql));
 				if (cell.literal.kind == SQLPARSER_LITERAL_KIND_STRING ||
 				    cell.literal.kind == SQLPARSER_LITERAL_KIND_FLOAT) {
 					const char *literal_text;
@@ -25115,6 +25126,7 @@ static sqlparser_status_t sqlparser_query_graph_try_wire_insert(
                 cell->payload.literal.integer_value = cells[0].integer;
             } else {
                 cell->payload.literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+                cell->payload.literal.string_type = SQLPARSER_STRING_TYPE_PLAIN;
                 cell->payload.literal.string_value = text;
                 memcpy(text, cells[1].text, cells[1].length);
                 text += cells[1].length;
@@ -25336,6 +25348,7 @@ static sqlparser_status_t sqlparser_query_graph_try_wire_scalar_insert(
             } else {
                 if (cells[column].kind == SQLPARSER_WIRE_SCALAR_STRING) {
                     cell->payload.literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+                    cell->payload.literal.string_type = SQLPARSER_STRING_TYPE_PLAIN;
                     cell->payload.literal.string_value = text;
                     if (native_source && cells[column].location >= 0) {
                         cell->selector_position.certified_source_location = (size_t)cells[column].location;
@@ -26471,6 +26484,7 @@ sqlparser_status_t sqlparser_query_graph_session_value_at(
 	out_value->index = value_index;
 	out_value->kind = value->kind;
 	out_value->literal.kind = value->literal_kind;
+	out_value->literal.string_type = value->literal_string_type;
 	out_value->literal.integer_value = value->literal_integer;
 	out_value->literal.boolean_value = value->literal_boolean;
 	out_value->literal.quoted_identifier = value->literal_quoted_identifier;

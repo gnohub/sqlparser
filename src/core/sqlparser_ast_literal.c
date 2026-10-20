@@ -33,6 +33,7 @@ static int sqlparser_a_const_is_supported(const PgQuery__AConst *a_const)
 
 	switch (a_const->val_case) {
 		case PG_QUERY__A__CONST__VAL_SVAL:
+		case PG_QUERY__A__CONST__VAL_BSVAL:
 		case PG_QUERY__A__CONST__VAL_IVAL:
 		case PG_QUERY__A__CONST__VAL_FVAL:
 		case PG_QUERY__A__CONST__VAL_BOOLVAL:
@@ -82,7 +83,8 @@ static sqlparser_status_t sqlparser_record_where_literal(
 		search->literal_view->operator_name = context != NULL ? context->operator_name : NULL;
 		status = sqlparser_fill_literal_view_from_a_const_with_sql(
 			a_const,
-			search->parser_sql,
+			sqlparser_effective_parser_sql(search->handle),
+			search->handle,
 			&search->literal_view->literal,
 			out_error);
 		if (status != SQLPARSER_STATUS_OK) {
@@ -649,7 +651,7 @@ sqlparser_status_t sqlparser_statement_where_literal(
 	memset(&search, 0, sizeof(search));
 	search.want_target = 1;
 	search.target_index = literal_index;
-	search.parser_sql = sqlparser_effective_parser_sql(handle);
+	search.handle = handle;
 	search.literal_view = out_literal;
 	status = sqlparser_walk_expression_literals(where_clause, NULL, &search, out_error);
 	if (status != SQLPARSER_STATUS_OK) {
@@ -769,6 +771,7 @@ sqlparser_status_t sqlparser_statement_literal(
 	return sqlparser_fill_literal_view_from_a_const_with_sql(
 		(PgQuery__AConst *)message,
 		sqlparser_effective_parser_sql(handle),
+		handle,
 		out_literal,
 		out_error);
 }

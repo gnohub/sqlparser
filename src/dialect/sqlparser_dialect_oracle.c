@@ -4131,6 +4131,8 @@ static sqlparser_status_t sqlparser_oracle_value_fill_literal_with_facts(
 		}
 		value->has_literal = 1;
 		value->literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+		value->literal.string_type = value->public_sql[0] == '\'' ? SQLPARSER_STRING_TYPE_PLAIN :
+			sqlparser_dialect_string_type(value->public_sql, strlen(value->public_sql));
 		value->literal.string_value = value->literal_string_value;
 		return SQLPARSER_STATUS_OK;
 	}
@@ -4678,6 +4680,7 @@ static sqlparser_status_t sqlparser_oracle_construct_compact_value_list(
 			literal_text[write] = '\0';
 			value->has_literal = 1;
 			value->literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+			value->literal.string_type = SQLPARSER_STRING_TYPE_PLAIN;
 			value->literal.string_value = literal_text;
 			state->national_literals.literal_count++;
 			flags |= SQLPARSER_ORACLE_CELL_ORDINARY_STRING;
@@ -7032,8 +7035,8 @@ static sqlparser_status_t sqlparser_oracle_replay_preprocess_range(
 				out_error);
 			if (status == SQLPARSER_STATUS_OK) {
 				status =
-					sqlparser_identifier_origin_writer_append_unknown(
-						writer,
+					sqlparser_identifier_origin_writer_append_source_identifier(
+						writer, input_map_offset + input_pos, input_end - input_pos,
 						parser_end - parser_pos,
 						out_error);
 			}
@@ -7070,8 +7073,8 @@ static sqlparser_status_t sqlparser_oracle_replay_preprocess_range(
 				out_error);
 			if (status == SQLPARSER_STATUS_OK) {
 				status =
-					sqlparser_identifier_origin_writer_append_unknown(
-						writer,
+					sqlparser_identifier_origin_writer_append_source_identifier(
+						writer, input_map_offset + input_pos, input_end - input_pos,
 						parser_end - parser_pos,
 						out_error);
 			}
@@ -10275,6 +10278,7 @@ static sqlparser_status_t sqlparser_oracle_session_emit_span_value(
 	if (decoded != NULL) {
 		value.kind = SQLPARSER_GRAPH_SESSION_VALUE_LITERAL;
 		value.literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+		value.literal.string_type = sqlparser_dialect_string_type(sql + start, end - start);
 		value.literal.string_value = decoded;
 		if (emitter->add_value(
 			    emitter->context,

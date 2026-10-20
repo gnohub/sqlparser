@@ -46,7 +46,7 @@ static sqlparser_status_t sqlparser_patch_try_wire_scalar_batch_strings(
         if (patch->op != SQLPARSER_PATCH_REPLACE || patch->name != NULL || patch->default_sql != NULL ||
             patch->source_selector != NULL || patch->bind != NULL || patch->bool_operator != 0 ||
             (patch->literal != NULL ?
-                patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->sql != NULL :
+                patch->literal->kind != SQLPARSER_LITERAL_KIND_STRING || patch->literal->string_type != SQLPARSER_STRING_TYPE_AUTO || patch->sql != NULL :
                 patch->sql == NULL || !(raw_plain = sqlparser_patch_plain_ascii_string_sql(patch->sql))))
             return SQLPARSER_STATUS_OK;
         if (patch->literal != NULL || !raw_plain) all_raw_plain = 0;

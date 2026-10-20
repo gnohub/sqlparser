@@ -3,8 +3,9 @@
 This document describes the public C API types, lifecycle rules, structured
 read APIs, and rewrite APIs exposed by `sqlparser`.
 
-This reference describes the 2.17.8 API, with the same public function signatures
-and structure layouts as 2.17.7. A handle cannot be reused
+This reference describes the 2.17.9 API. Literal read/write structures gain
+`string_type`; callers must recompile and zero-initialize literal input structures.
+Public function signatures are unchanged. A handle cannot be reused
 after patch/deparse failure, unlike the rollback behavior in 2.16.x.
 See the [Release notes](../RELEASE_NOTES.en.md).
 
@@ -49,7 +50,7 @@ int main(void)
     const char *sql = "UPDATE public.users SET name = 'bob' WHERE id = 1";
     sqlparser_handle_t *handle = NULL;
     sqlparser_error_t err;
-    sqlparser_literal_value_t value;
+    sqlparser_literal_value_t value = {0};
     char *out_sql = NULL;
 
     if (sqlparser_parse(sql, &handle, &err) != SQLPARSER_STATUS_OK) {
@@ -547,6 +548,12 @@ payloads, are not exposed as names.
 | `sqlparser_statement_set_literal()` | rewrites one literal |
 
 `sqlparser_literal_view_t.quoted_identifier` is `1` when a string literal came from a quoted-identifier token, such as the schema value in `ALTER SESSION SET CURRENT_SCHEMA="AppMixed"`. Ordinary string literals and unquoted identifiers report `0`.
+
+`sqlparser_literal_view_t.string_type` and `sqlparser_literal_value_t.string_type` are `uint8_t` fields used only for string literals. Reads return a concrete form. On input, `SQLPARSER_STRING_TYPE_AUTO` (`0`) retains existing rules, `PLAIN` explicitly emits an ordinary string, and other `SQLPARSER_STRING_TYPE_*` macros select their corresponding forms. Unsupported dialect combinations return an error. The existing View JSON format is unchanged; type information is available through the C readers.
+
+Combine a charset's `*_TEXT` macro with `SQLPARSER_STRING_TYPE_CHARSET_HEX()`, `CHARSET_HEX_0X()`, `CHARSET_BIT()`, or `CHARSET_BIT_0B()`, for example `SQLPARSER_STRING_TYPE_CHARSET_HEX(SQLPARSER_STRING_TYPE_UTF8MB4_TEXT)`. Types do not record prefix casing, Q delimiters, or dollar tags.
+
+`string_value` remains textual content with only necessary SQL escaping, not charset conversion or binary encoding/decoding. Hexadecimal content `4142` with `HEX` emits `X'4142'`; bit content `0101` with `BIT` emits `B'0101'`. Initialize input structures with `sqlparser_literal_value_t value = {0};`, then set `kind`, content, and the optional type.
 
 ### INSERT
 

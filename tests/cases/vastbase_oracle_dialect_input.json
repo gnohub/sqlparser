@@ -1,6 +1,1125 @@
 {
   "items": [
     {
+      "name": "vastbase-oracle-literal-type-national",
+      "sql": "INSERT INTO t(v, note) VALUES (N'O''Reilly', 'tail');",
+      "literal_types": [
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "insert_cell",
+          "statement": 0,
+          "index": 0,
+          "column": 0,
+          "string_type": "national",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        }
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "auto"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].literal[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "national"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "plain"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES ('M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "dml": {
+                "insert_mode": "values",
+                "kind": "insert",
+                "rows": [
+                  {
+                    "bind_kind": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "O'Reilly"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][0]"
+                  },
+                  {
+                    "bind_kind": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][1]"
+                  }
+                ],
+                "target_columns": [
+                  {
+                    "column": "v",
+                    "ordinal": 0
+                  },
+                  {
+                    "column": "note",
+                    "ordinal": 1
+                  }
+                ],
+                "target_relation": 0
+              },
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "selector": "stmt[0].relation[0]",
+                  "table": "t"
+                }
+              ],
+              "root": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vastbase-oracle-literal-type-alternative",
+      "sql": "INSERT INTO t(v, note) VALUES (q'[O'Reilly]', 'tail');",
+      "literal_types": [
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_type": "alternative",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "insert_cell",
+          "statement": 0,
+          "index": 0,
+          "column": 0,
+          "string_type": "alternative",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 0,
+          "string_type": "alternative",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        }
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES ('M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "auto"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES ('M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].literal[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "alternative"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (q'[M'asked]', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "alternative",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "alternative",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "alternative",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "plain"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES ('M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "dml": {
+                "insert_mode": "values",
+                "kind": "insert",
+                "rows": [
+                  {
+                    "bind_kind": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "O'Reilly"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][0]"
+                  },
+                  {
+                    "bind_kind": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][1]"
+                  }
+                ],
+                "target_columns": [
+                  {
+                    "column": "v",
+                    "ordinal": 0
+                  },
+                  {
+                    "column": "note",
+                    "ordinal": 1
+                  }
+                ],
+                "target_relation": 0
+              },
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "selector": "stmt[0].relation[0]",
+                  "table": "t"
+                }
+              ],
+              "root": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vastbase-oracle-literal-type-national-alternative",
+      "sql": "INSERT INTO t(v, note) VALUES (nq'[O'Reilly]', 'tail');",
+      "literal_types": [
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national_alternative",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "insert_cell",
+          "statement": 0,
+          "index": 0,
+          "column": 0,
+          "string_type": "national_alternative",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national_alternative",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        }
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "auto"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].literal[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "national_alternative"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (nq'[M'asked]', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national_alternative",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national_alternative",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national_alternative",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "plain"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES ('M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "dml": {
+                "insert_mode": "values",
+                "kind": "insert",
+                "rows": [
+                  {
+                    "bind_kind": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "O'Reilly"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][0]"
+                  },
+                  {
+                    "bind_kind": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][1]"
+                  }
+                ],
+                "target_columns": [
+                  {
+                    "column": "v",
+                    "ordinal": 0
+                  },
+                  {
+                    "column": "note",
+                    "ordinal": 1
+                  }
+                ],
+                "target_relation": 0
+              },
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "selector": "stmt[0].relation[0]",
+                  "table": "t"
+                }
+              ],
+              "root": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vastbase-oracle-literal-type-explicit-from-plain",
+      "sql": "UPDATE t SET v = 'seed' WHERE id = 1;",
+      "literal_types": [
+        {
+          "reader": "assignment",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "seed"
+        },
+        {
+          "reader": "graph_assignment",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "seed"
+        }
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].assignment[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "O'Reilly",
+            "string_type": "national"
+          },
+          "deparse": "UPDATE t SET v = N'O''Reilly' WHERE id = 1;",
+          "literal_types": [
+            {
+              "reader": "assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "graph_assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "O'Reilly"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].assignment[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "O'Reilly",
+            "string_type": "alternative"
+          },
+          "deparse": "UPDATE t SET v = q'[O'Reilly]' WHERE id = 1;",
+          "literal_types": [
+            {
+              "reader": "assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "alternative",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "graph_assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "alternative",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "alternative",
+              "string_value": "O'Reilly"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].assignment[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "O'Reilly",
+            "string_type": "national_alternative"
+          },
+          "deparse": "UPDATE t SET v = nq'[O'Reilly]' WHERE id = 1;",
+          "literal_types": [
+            {
+              "reader": "assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national_alternative",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "graph_assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national_alternative",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national_alternative",
+              "string_value": "O'Reilly"
+            }
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "update",
+            "query_graph": {
+              "blocks": [
+                {
+                  "kind": "select",
+                  "predicates": [
+                    0
+                  ],
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "dml": {
+                "assignments": [
+                  {
+                    "bind_kind": 0,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "seed"
+                    },
+                    "selector": "stmt[0].assignment[0]",
+                    "target_field": 0
+                  }
+                ],
+                "insert_mode": "unknown",
+                "kind": "update",
+                "target_relation": 0
+              },
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "set_list",
+                  "column": "v",
+                  "relation": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "column": "id",
+                  "relation": 0,
+                  "selector": "stmt[0].name[2]"
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "bool_operator": "none",
+                  "clause": "where",
+                  "kind": "comparison",
+                  "left_field": 1,
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "value": 0
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "selector": "stmt[0].relation[0]",
+                  "table": "t"
+                }
+              ],
+              "root": 0,
+              "values": [
+                {
+                  "bind_kind": 0,
+                  "block": 0,
+                  "clause": "where",
+                  "field": 1,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "literal": {
+                    "integer_value": 1,
+                    "kind": "integer"
+                  },
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "selector": "stmt[0].value[6]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "vastbase-oracle-select-bind-nvl",
       "sql": "SELECT NVL(u.name, 'N/A') AS label FROM users u WHERE u.id = :id",
       "view": {
@@ -137,6 +1256,22 @@
     {
       "name": "vastbase-oracle-q-quoted-string",
       "sql": "SELECT q'[Bob's order]' AS label FROM dual",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "alternative",
+          "string_value": "Bob's order"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "Bob's order",
+          "string_type": "alternative"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -223,6 +1358,22 @@
     {
       "name": "vastbase-oracle-national-q-quoted-string",
       "sql": "SELECT nq'{Alice's order}' AS label FROM dual",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national_alternative",
+          "string_value": "Alice's order"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "Alice's order",
+          "string_type": "national_alternative"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -309,6 +1460,36 @@
     {
       "name": "vastbase-oracle-national-q-quoted-duplicate-literal",
       "sql": "SELECT 'same' AS ascii_value, nq'{same}' AS national_value FROM dual",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "same"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national_alternative",
+          "string_value": "same"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "same",
+          "string_type": "plain"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "same",
+          "string_type": "national_alternative"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -416,6 +1597,22 @@
     {
       "name": "vastbase-oracle-national-string-literal",
       "sql": "SELECT N'Alice''s order' AS label FROM dual",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "Alice's order"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "Alice's order",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -502,6 +1699,36 @@
     {
       "name": "vastbase-oracle-national-string-duplicate-literal",
       "sql": "SELECT 'same' AS ascii_value, N'same' AS national_value FROM dual",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "same"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "same"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "same",
+          "string_type": "plain"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "same",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {

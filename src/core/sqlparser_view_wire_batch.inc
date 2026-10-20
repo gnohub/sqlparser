@@ -144,6 +144,7 @@ static sqlparser_status_t sqlparser_query_graph_try_wire_scalar_batch(
                 } else {
                     if (cells[column].kind == SQLPARSER_WIRE_SCALAR_STRING) {
                         cell->payload.literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+                        cell->payload.literal.string_type = SQLPARSER_STRING_TYPE_PLAIN;
                         cell->payload.literal.string_value = text;
                     } else if (cells[column].kind == SQLPARSER_WIRE_SCALAR_FLOAT) {
                         cell->payload.literal.kind = SQLPARSER_LITERAL_KIND_FLOAT;

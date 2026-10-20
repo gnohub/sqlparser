@@ -4834,7 +4834,7 @@ static sqlparser_status_t sqlparser_sqlserver_copy_binary_literal(
 {
 	size_t start;
 	size_t end;
-	size_t param_index;
+	char *literal;
 	sqlparser_status_t status;
 
 	start = *index;
@@ -4846,22 +4846,15 @@ static sqlparser_status_t sqlparser_sqlserver_copy_binary_literal(
 		end++;
 	}
 
-	status = sqlparser_sqlserver_state_find_or_add_param(
-		state,
-		input + start,
-		end - start,
-		0,
-		&param_index,
-		out_error);
-	if (status != SQLPARSER_STATUS_OK) {
-		return status;
-	}
-	status = sqlparser_sqlserver_append_pg_param(
-		out,
-		param_index,
-		0U,
-		0U,
-		out_error);
+	(void)state;
+	literal = (char *)malloc(end - start + 2U);
+	if (literal == NULL) { sqlparser_error_set_message(out_error, SQLPARSER_STATUS_NO_MEMORY, "out of memory"); return SQLPARSER_STATUS_NO_MEMORY; }
+	literal[0] = 'X'; literal[1] = '\'';
+	memcpy(literal + 2U, input + start + 2U, end - start - 2U);
+	literal[end - start] = '\''; literal[end - start + 1U] = '\0';
+	status = sqlparser_sqlserver_buffer_append_source_identifier(out, literal,
+		start, end - start, end - start + 1U, out_error);
+	free(literal);
 	if (status != SQLPARSER_STATUS_OK) {
 		return status;
 	}
@@ -4934,7 +4927,7 @@ static sqlparser_status_t sqlparser_sqlserver_copy_unicode_string(
 	sqlparser_status_t status;
 
 	memset(&literal, 0, sizeof(literal));
-	status = sqlparser_sqlserver_buffer_append_char(out, '\'', out_error);
+	status = sqlparser_sqlserver_buffer_append_source_identifier(out, "'", *index, 2U, 1U, out_error);
 	if (status != SQLPARSER_STATUS_OK) {
 		return status;
 	}
@@ -4946,7 +4939,7 @@ static sqlparser_status_t sqlparser_sqlserver_copy_unicode_string(
 
 	pos = *index + 2U;
 	while (input[pos] != '\0') {
-		status = sqlparser_sqlserver_buffer_append_char(out, input[pos], out_error);
+		status = sqlparser_sqlserver_buffer_append_input_mem(out, input, pos, 1U, out_error);
 		if (status != SQLPARSER_STATUS_OK) {
 			sqlparser_sqlserver_buffer_release(&literal);
 			return status;
@@ -4959,7 +4952,7 @@ static sqlparser_status_t sqlparser_sqlserver_copy_unicode_string(
 		if (input[pos] == '\'') {
 			if (input[pos + 1U] == '\'') {
 				pos++;
-				status = sqlparser_sqlserver_buffer_append_char(out, input[pos], out_error);
+				status = sqlparser_sqlserver_buffer_append_input_mem(out, input, pos, 1U, out_error);
 				if (status != SQLPARSER_STATUS_OK) {
 					sqlparser_sqlserver_buffer_release(&literal);
 					return status;
@@ -7973,6 +7966,12 @@ static sqlparser_status_t sqlparser_sqlserver_postprocess_core(
 			status = sqlparser_sqlserver_buffer_append_cstr(&out, "BEGIN TRANSACTION", out_error);
 			index += 5U;
 			statement_start = 0;
+		} else if ((core_sql[index] == 'X' || core_sql[index] == 'x') && core_sql[index + 1U] == '\'') {
+			size_t end = sqlparser_sqlserver_quoted_literal_end(core_sql, index + 1U);
+			if (end <= index + 2U) { sqlparser_sqlserver_buffer_release(&out); sqlparser_error_set_message(out_error, SQLPARSER_STATUS_INTERNAL_ERROR, "invalid binary literal output"); return SQLPARSER_STATUS_INTERNAL_ERROR; }
+			status = sqlparser_sqlserver_buffer_append_cstr(&out, "0x", out_error);
+			if (status == SQLPARSER_STATUS_OK) status = sqlparser_sqlserver_buffer_append_mem(&out, core_sql + index + 2U, end - index - 3U, out_error);
+			index = end; statement_start = 0;
 		} else if (core_sql[index] == '\'') {
 			size_t literal_end;
 			int use_unicode_prefix;
@@ -15834,6 +15833,7 @@ static sqlparser_status_t sqlparser_sqlserver_session_emit_span_value(
 	if (decoded != NULL) {
 		value.kind = SQLPARSER_GRAPH_SESSION_VALUE_LITERAL;
 		value.literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+		value.literal.string_type = sqlparser_dialect_string_type(sql + start, end - start);
 		value.literal.string_value = decoded;
 		if (emitter->add_value(
 			    emitter->context,

@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "../dialect/sqlparser_dialect_internal.h"
+#include "../dialect/sqlparser_dialect_national_literal_internal.h"
 #include "sqlparser_ast_internal.h"
 #include "protobuf/sqlparser_name_schema.h"
 #include "sqlparser_proto_clone.h"
@@ -639,27 +640,76 @@ sqlparser_status_t sqlparser_fill_literal_view_from_a_const(
 	sqlparser_literal_view_t *out_literal,
 	sqlparser_error_t *out_error)
 {
-	return sqlparser_fill_literal_view_from_a_const_with_sql(a_const, NULL, out_literal, out_error);
+	return sqlparser_fill_literal_view_from_a_const_with_sql(a_const, NULL, NULL, out_literal, out_error);
 }
 
 sqlparser_status_t sqlparser_fill_literal_view_from_a_const_with_sql(
 	const PgQuery__AConst *a_const,
 	const char *parser_sql,
+	const sqlparser_handle_t *handle,
 	sqlparser_literal_view_t *out_literal,
 	sqlparser_error_t *out_error)
 {
 	return sqlparser_fill_literal_view_from_a_const_with_sql_length(
 		a_const, parser_sql, parser_sql != NULL && out_literal != NULL &&
 			a_const != NULL && !a_const->isnull &&
-			a_const->val_case == PG_QUERY__A__CONST__VAL_SVAL ?
+			(a_const->val_case == PG_QUERY__A__CONST__VAL_SVAL || a_const->val_case == PG_QUERY__A__CONST__VAL_BSVAL) ?
 			strlen(parser_sql) : 0U,
-		out_literal, out_error);
+		handle, out_literal, out_error);
+}
+
+static uint8_t sqlparser_literal_source_type(
+	const PgQuery__AConst *literal, const sqlparser_handle_t *handle,
+	const char *parser_sql, size_t parser_length, uint8_t fallback)
+{
+	const sqlparser_identifier_origin_map_t *origins;
+	sqlparser_identifier_origin_t origin;
+	const char *sql = parser_sql;
+	size_t offset, length = parser_length;
+	uint8_t type;
+	if (literal->location < 0) return fallback;
+	offset = (size_t)literal->location;
+	if (handle != NULL && parser_sql == handle->parser_sql && offset < parser_length &&
+	    sqlparser_identifier_origins_for_handle(handle, &origins, NULL) == SQLPARSER_STATUS_OK) {
+		sqlparser_identifier_origin_kind_t kind = sqlparser_identifier_origin_map_lookup(origins, offset, 1U, &origin);
+		if (kind != SQLPARSER_IDENTIFIER_ORIGIN_SOURCE) {
+			size_t quote = offset, end;
+			if ((parser_sql[quote] == 'E' || parser_sql[quote] == 'e' || parser_sql[quote] == 'X' || parser_sql[quote] == 'x' || parser_sql[quote] == 'B' || parser_sql[quote] == 'b') && quote + 1U < parser_length && parser_sql[quote + 1U] == '\'') quote++;
+			end = sqlparser_public_skip_quoted_or_comment(SQLPARSER_DIALECT_POSTGRESQL, parser_sql, quote);
+			if (end > offset) kind = sqlparser_identifier_origin_map_lookup(origins, offset, end - offset, &origin);
+		}
+		if (kind == SQLPARSER_IDENTIFIER_ORIGIN_SOURCE && origin.source_offset < handle->sql_len) {
+			sql = handle->sql; length = handle->sql_len; offset = origin.source_offset;
+		}
+	}
+	if (sql == NULL || offset >= length) return fallback;
+	/* N preprocessing can retain the quote's byte origin while dropping N. */
+	if (sql[offset] == '\'' && offset > 0U &&
+	    (sql[offset - 1U] == 'N' || sql[offset - 1U] == 'n') &&
+	    (offset == 1U || !sqlparser_public_char_is_ident((unsigned char)sql[offset - 2U]))) offset--;
+	if (handle != NULL && sql == handle->sql && handle->surface_source_complete) {
+		size_t left = 0U, right = handle->surface_source_edits.count;
+		while (left < right) {
+			size_t mid = left + (right - left) / 2U;
+			const sqlparser_surface_source_edit_t *edit = &handle->surface_source_edits.items[mid];
+			if (edit->source_start < offset) left = mid + 1U;
+			else right = mid;
+		}
+		if (left < handle->surface_source_edits.count && handle->surface_source_edits.items[left].source_start == offset) {
+			const sqlparser_surface_source_edit_t *edit = &handle->surface_source_edits.items[left];
+			type = sqlparser_dialect_string_type(edit->replacement, edit->replacement_length);
+			if (type != SQLPARSER_STRING_TYPE_UNKNOWN) return type;
+		}
+	}
+	type = sqlparser_dialect_string_type(sql + offset, length - offset);
+	return type == SQLPARSER_STRING_TYPE_UNKNOWN && sql[offset] != '_' ? fallback : type;
 }
 
 sqlparser_status_t sqlparser_fill_literal_view_from_a_const_with_sql_length(
 	const PgQuery__AConst *a_const,
 	const char *parser_sql,
 	size_t parser_sql_length,
+	const sqlparser_handle_t *handle,
 	sqlparser_literal_view_t *out_literal,
 	sqlparser_error_t *out_error)
 {
@@ -688,6 +738,8 @@ sqlparser_status_t sqlparser_fill_literal_view_from_a_const_with_sql_length(
 	switch (a_const->val_case) {
 		case PG_QUERY__A__CONST__VAL_SVAL:
 			out_literal->kind = SQLPARSER_LITERAL_KIND_STRING;
+			out_literal->string_type = sqlparser_literal_source_type(
+				a_const, handle, parser_sql, parser_sql_length, SQLPARSER_STRING_TYPE_PLAIN);
 			out_literal->string_value =
 				a_const->sval != NULL ? a_const->sval->sval : NULL;
 			out_literal->quoted_identifier =
@@ -696,6 +748,13 @@ sqlparser_status_t sqlparser_fill_literal_view_from_a_const_with_sql_length(
 					parser_sql_length,
 					a_const->location,
 					out_literal->string_value);
+			return SQLPARSER_STATUS_OK;
+		case PG_QUERY__A__CONST__VAL_BSVAL:
+			out_literal->kind = SQLPARSER_LITERAL_KIND_STRING;
+			out_literal->string_value = a_const->bsval != NULL && a_const->bsval->bsval != NULL ? a_const->bsval->bsval + 1U : NULL;
+			out_literal->string_type = sqlparser_literal_source_type(a_const, handle, parser_sql, parser_sql_length,
+				a_const->bsval != NULL && a_const->bsval->bsval != NULL && a_const->bsval->bsval[0] == 'x' ?
+				SQLPARSER_STRING_TYPE_HEX : SQLPARSER_STRING_TYPE_BIT);
 			return SQLPARSER_STATUS_OK;
 		case PG_QUERY__A__CONST__VAL_IVAL:
 			out_literal->kind = SQLPARSER_LITERAL_KIND_INTEGER;

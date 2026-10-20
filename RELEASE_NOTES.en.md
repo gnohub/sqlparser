@@ -1,15 +1,17 @@
-# v2.17.8 Release Notes
+# v2.17.9 Release Notes
 
-Version 2.17.8 fixes prefixed string recognition and rewriting, and corrects literal ownership.
+Version 2.17.9 adds string-literal type reading and explicit rewrite forms.
 
 ## Changes
 
-- Recognize and rewrite Oracle `U/u` strings and MySQL text character set introducers while retaining prefix semantics.
-- Correct literal ownership for mixed `UESCAPE` and `N` strings and Oracle multi-table INSERT, with related JSON regression coverage.
+- Add one-byte `string_type` fields to distinguish ordinary strings, national strings, escape forms, charset introducers, hexadecimal literals, and bit literals.
+- Retain existing rewrite rules by default; explicit types select SQL forms supported by the dialect. Payloads remain textual, without charset conversion or binary encoding/decoding.
+- Add type-reading and rewrite regression coverage across all 13 dialect entries.
 
 ## API Compatibility
 
-- Public function signatures, structure layouts, selectors, and calling rules remain unchanged from 2.17.7.
+- `sqlparser_literal_view_t` and `sqlparser_literal_value_t` gain `uint8_t string_type`. Callers must recompile and zero-initialize literal input structures; `SQLPARSER_STRING_TYPE_AUTO` is the default value `0`.
+- No public functions are added. Selectors and calling rules remain unchanged.
 
 ## Calling Rules
 

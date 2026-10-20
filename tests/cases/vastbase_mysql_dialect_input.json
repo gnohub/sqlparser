@@ -1,6 +1,455 @@
 {
   "items": [
     {
+      "name": "vastbase-mysql-literal-type-national",
+      "sql": "INSERT INTO t(v, note) VALUES (N'O''Reilly', 'tail');",
+      "literal_types": [
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "insert_cell",
+          "statement": 0,
+          "index": 0,
+          "column": 0,
+          "string_type": "national",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "O'Reilly"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "tail"
+        }
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "auto"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].literal[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "national"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES (N'M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].insert_cell[0][0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "M'asked",
+            "string_type": "plain"
+          },
+          "deparse": "INSERT INTO t(v, note) VALUES ('M''asked', 'tail');",
+          "literal_types": [
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "insert_cell",
+              "statement": 0,
+              "index": 0,
+              "column": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 0,
+              "string_type": "plain",
+              "string_value": "M'asked"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            },
+            {
+              "reader": "graph_cell",
+              "statement": 0,
+              "index": 1,
+              "string_type": "plain",
+              "string_value": "tail"
+            }
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "insert",
+            "query_graph": {
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "dml": {
+                "insert_mode": "values",
+                "kind": "insert",
+                "rows": [
+                  {
+                    "bind_kind": 0,
+                    "column": 0,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "O'Reilly"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][0]"
+                  },
+                  {
+                    "bind_kind": 0,
+                    "column": 1,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "tail"
+                    },
+                    "row": 0,
+                    "selector": "stmt[0].insert_cell[0][1]"
+                  }
+                ],
+                "target_columns": [
+                  {
+                    "column": "v",
+                    "ordinal": 0
+                  },
+                  {
+                    "column": "note",
+                    "ordinal": 1
+                  }
+                ],
+                "target_relation": 0
+              },
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "selector": "stmt[0].relation[0]",
+                  "table": "t"
+                }
+              ],
+              "root": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vastbase-mysql-literal-type-explicit-from-plain",
+      "sql": "UPDATE t SET v = 'seed' WHERE id = 1;",
+      "literal_types": [
+        {
+          "reader": "assignment",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "seed"
+        },
+        {
+          "reader": "graph_assignment",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "seed"
+        }
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].assignment[0]",
+          "literal": {
+            "kind": "string",
+            "string_value": "O'Reilly",
+            "string_type": "national"
+          },
+          "deparse": "UPDATE t SET v = N'O''Reilly' WHERE id = 1;",
+          "literal_types": [
+            {
+              "reader": "assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "graph_assignment",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "O'Reilly"
+            },
+            {
+              "reader": "literal",
+              "statement": 0,
+              "index": 0,
+              "string_type": "national",
+              "string_value": "O'Reilly"
+            }
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "update",
+            "query_graph": {
+              "blocks": [
+                {
+                  "kind": "select",
+                  "predicates": [
+                    0
+                  ],
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "dml": {
+                "assignments": [
+                  {
+                    "bind_kind": 0,
+                    "kind": "literal",
+                    "literal": {
+                      "kind": "string",
+                      "string_value": "seed"
+                    },
+                    "selector": "stmt[0].assignment[0]",
+                    "target_field": 0
+                  }
+                ],
+                "insert_mode": "unknown",
+                "kind": "update",
+                "target_relation": 0
+              },
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "set_list",
+                  "column": "v",
+                  "relation": 0
+                },
+                {
+                  "block": 0,
+                  "clause": "where",
+                  "column": "id",
+                  "relation": 0,
+                  "selector": "stmt[0].name[2]"
+                }
+              ],
+              "predicates": [
+                {
+                  "block": 0,
+                  "bool_operator": "none",
+                  "clause": "where",
+                  "kind": "comparison",
+                  "left_field": 1,
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "value": 0
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "selector": "stmt[0].relation[0]",
+                  "table": "t"
+                }
+              ],
+              "root": 0,
+              "values": [
+                {
+                  "bind_kind": 0,
+                  "block": 0,
+                  "clause": "where",
+                  "field": 1,
+                  "field_match_kind": "direct_field",
+                  "kind": "literal",
+                  "literal": {
+                    "integer_value": 1,
+                    "kind": "integer"
+                  },
+                  "operator": "=",
+                  "operator_kind": "unknown",
+                  "selector": "stmt[0].value[6]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "vastbase-mysql-merge-insert-structured-pair-rewrite",
       "sql": "MERGE INTO users t USING user_stage s ON (t.id = s.id) WHEN NOT MATCHED THEN INSERT (id, phone, created_at) VALUES (s.id, s.phone, CURRENT_TIMESTAMP)",
       "view": {
@@ -764,6 +1213,43 @@
     {
       "name": "vastbase-mysql-national-string-literal",
       "sql": "SELECT \"prefix\" AS prefix_value, N'Alice''s order' AS label FROM `users` WHERE `name` = n'Bob'",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "Alice's order"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 2,
+          "string_type": "national",
+          "string_value": "Bob"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "Alice's order",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "Bob",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "Bob",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -924,6 +1410,36 @@
     {
       "name": "vastbase-mysql-national-string-duplicate-literal",
       "sql": "SELECT 'same' AS ascii_value, N'same' AS national_value FROM `users`",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "same"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "same"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "same",
+          "string_type": "plain"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "same",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -39747,6 +40263,74 @@
     {
       "name": "vastbase-mysql-national-typed-insert-mixed",
       "sql": "INSERT INTO t (id, v, plain_value, note) VALUES (1, N'张三', '普通', N'尾');",
+      "literal_types": [
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "insert_cell",
+          "statement": 0,
+          "index": 0,
+          "column": 1,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 2,
+          "string_type": "plain",
+          "string_value": "普通"
+        },
+        {
+          "reader": "insert_cell",
+          "statement": 0,
+          "index": 0,
+          "column": 2,
+          "string_type": "plain",
+          "string_value": "普通"
+        },
+        {
+          "reader": "graph_cell",
+          "statement": 0,
+          "index": 3,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "insert_cell",
+          "statement": 0,
+          "index": 0,
+          "column": 3,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "普通",
+          "string_type": "plain"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 3,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -39913,6 +40497,71 @@
     {
       "name": "vastbase-mysql-national-typed-update-set-and-where",
       "sql": "UPDATE t SET v = N'张三', note = N'尾' WHERE code = N'条件';",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "条件"
+        },
+        {
+          "reader": "graph_assignment",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "assignment",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_assignment",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "assignment",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "条件",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "条件",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -40063,6 +40712,50 @@
     {
       "name": "vastbase-mysql-national-typed-select-mixed",
       "sql": "SELECT N'张三' AS v, '普通' AS plain_value, N'尾' AS note;",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "普通"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 2,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "普通",
+          "string_type": "plain"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -40212,6 +40905,71 @@
     {
       "name": "vastbase-mysql-national-typed-where-and-in",
       "sql": "SELECT id FROM t WHERE v = N'张三' AND note IN (N'尾', N'末');",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 2,
+          "string_type": "national",
+          "string_value": "末"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "末",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "末",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -40403,6 +41161,50 @@
     {
       "name": "vastbase-mysql-national-typed-delete-where",
       "sql": "DELETE FROM t WHERE v = N'张三' AND note = N'尾';",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -40557,6 +41359,50 @@
     {
       "name": "vastbase-mysql-national-typed-function-argument",
       "sql": "SELECT id FROM t WHERE v LIKE COALESCE(N'张三', N'尾');",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 2,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -40724,6 +41570,22 @@
     {
       "name": "vastbase-mysql-national-typed-case-expression",
       "sql": "SELECT CASE WHEN id = 1 THEN N'张三' ELSE N'尾' END AS v FROM t;",
+      "literal_types": [
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -40833,6 +41695,43 @@
     {
       "name": "vastbase-mysql-national-typed-join-on",
       "sql": "SELECT t.id FROM t JOIN s ON t.id = s.id AND s.v = N'张三' WHERE t.note = N'尾';",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 2,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -41036,6 +41935,36 @@
     {
       "name": "vastbase-mysql-national-typed-having",
       "sql": "SELECT v, COUNT(*) AS n FROM t GROUP BY v HAVING v = N'张三' OR v = N'尾';",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -41211,6 +42140,22 @@
     {
       "name": "vastbase-mysql-national-typed-order-by",
       "sql": "SELECT id FROM t ORDER BY CASE WHEN v = N'张三' THEN 0 ELSE 1 END, CASE WHEN v = N'尾' THEN 0 ELSE 1 END;",
+      "literal_types": [
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 3,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -41301,6 +42246,43 @@
     {
       "name": "vastbase-mysql-national-typed-cte",
       "sql": "WITH q AS (SELECT id, v FROM t WHERE v = N'张三') SELECT id FROM q WHERE v <> N'尾';",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -41502,6 +42484,50 @@
     {
       "name": "vastbase-mysql-national-typed-subquery",
       "sql": "SELECT t.id FROM t WHERE EXISTS (SELECT 1 FROM s WHERE s.id = t.id AND s.v = N'张三') AND t.v = N'尾';",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 3,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "尾",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "where_literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -41752,6 +42778,36 @@
     {
       "name": "vastbase-mysql-national-typed-union",
       "sql": "SELECT N'张三' AS v UNION ALL SELECT N'尾' AS v;",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -41859,6 +42915,36 @@
     {
       "name": "vastbase-mysql-national-typed-insert-select",
       "sql": "INSERT INTO t (id, v, note) SELECT id, N'张三', N'尾' FROM s;",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -42009,6 +43095,22 @@
     {
       "name": "vastbase-mysql-national-typed-ddl-default-and-check",
       "sql": "CREATE TABLE national_strings (id int, v varchar(40) DEFAULT N'张三', CONSTRAINT ck_v CHECK (v <> N'尾'));",
+      "literal_types": [
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -42062,6 +43164,36 @@
     {
       "name": "vastbase-mysql-national-typed-create-view",
       "sql": "CREATE VIEW national_view AS SELECT N'张三' AS v, N'尾' AS note;",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -42167,6 +43299,36 @@
     {
       "name": "vastbase-mysql-national-typed-quoted-and-empty-content",
       "sql": "SELECT N'张''三' AS v, N'尾' AS note;",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张'三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "national",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张'三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -42265,6 +43427,36 @@
     {
       "name": "vastbase-mysql-national-typed-ordinary-string-control",
       "sql": "SELECT '张三' AS v, '尾' AS note;",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "plain",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "尾"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "plain"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "尾",
+          "string_type": "plain"
+        }
+      ],
       "view": {
         "statements": [
           {
@@ -42354,6 +43546,50 @@
     {
       "name": "vastbase-mysql-national-typed-repeated-string-ownership",
       "sql": "SELECT N'张三' AS first_value, '张三' AS plain_value, N'张三' AS last_value;",
+      "literal_types": [
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 0,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 1,
+          "string_type": "plain",
+          "string_value": "张三"
+        },
+        {
+          "reader": "graph_value",
+          "statement": 0,
+          "index": 2,
+          "string_type": "national",
+          "string_value": "张三"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 0,
+          "string_value": "张三",
+          "string_type": "national"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 1,
+          "string_value": "张三",
+          "string_type": "plain"
+        },
+        {
+          "reader": "literal",
+          "statement": 0,
+          "index": 2,
+          "string_value": "张三",
+          "string_type": "national"
+        }
+      ],
       "view": {
         "statements": [
           {

@@ -4211,7 +4211,14 @@ static sqlparser_status_t sqlparser_dameng_preprocess_text_internal(
 			size_t literal_start;
 
 			literal_start = out.len;
-			copied = sqlparser_dameng_copy_q_quote(input_sql, &index, &out, out_error);
+			if (origins != NULL) {
+				sqlparser_dameng_buffer_t literal = {0};
+				size_t source_start = index;
+				copied = sqlparser_dameng_copy_q_quote(input_sql, &index, &literal, out_error);
+				if (copied > 0 && sqlparser_dameng_buffer_append_source_identifier(&out, input_sql,
+					source_start, index - source_start, literal.data, literal.len, out_error) != SQLPARSER_STATUS_OK) copied = -1;
+				sqlparser_dameng_buffer_release(&literal);
+			} else copied = sqlparser_dameng_copy_q_quote(input_sql, &index, &out, out_error);
 			if (copied < 0) {
 				sqlparser_dameng_pending_tops_release(&pending_tops);
 				sqlparser_dameng_buffer_release(&out);
@@ -4234,6 +4241,23 @@ static sqlparser_status_t sqlparser_dameng_preprocess_text_internal(
 			continue;
 		}
 
+		if (input_sql[index] == '0' && (input_sql[index + 1U] == 'x' || input_sql[index + 1U] == 'X') &&
+		    isxdigit((unsigned char)input_sql[index + 2U]) &&
+		    (index == 0U || !sqlparser_public_char_is_ident((unsigned char)input_sql[index - 1U]))) {
+			size_t end = index + 2U, length;
+			char *literal;
+			while (isxdigit((unsigned char)input_sql[end])) end++;
+			length = end - index;
+			literal = (char *)malloc(length + 2U);
+			if (literal == NULL) { sqlparser_dameng_pending_tops_release(&pending_tops); sqlparser_dameng_buffer_release(&out); sqlparser_error_set_message(out_error, SQLPARSER_STATUS_NO_MEMORY, "out of memory"); return SQLPARSER_STATUS_NO_MEMORY; }
+			literal[0] = 'X'; literal[1] = '\''; memcpy(literal + 2U, input_sql + index + 2U, length - 2U);
+			literal[length] = '\''; literal[length + 1U] = '\0';
+			status = sqlparser_dameng_buffer_append_source_identifier(&out, input_sql, index, length, literal, length + 1U, out_error);
+			free(literal);
+			if (status != SQLPARSER_STATUS_OK) { sqlparser_dameng_pending_tops_release(&pending_tops); sqlparser_dameng_buffer_release(&out); return status; }
+			state->national_literals.literal_count++;
+			index = end; continue;
+		}
 		if (sqlparser_dameng_is_n_string_literal(input_sql + index)) {
 			size_t literal_start;
 
@@ -5675,6 +5699,15 @@ static sqlparser_status_t sqlparser_dameng_postprocess_text(
 			continue;
 		}
 
+		if ((core_sql[index] == 'X' || core_sql[index] == 'x') && core_sql[index + 1U] == '\'') {
+			size_t end = sqlparser_dameng_quoted_literal_end(core_sql, index + 1U);
+			if (end <= index + 2U) { sqlparser_dameng_buffer_release(&out); sqlparser_error_set_message(out_error, SQLPARSER_STATUS_INTERNAL_ERROR, "invalid binary literal output"); return SQLPARSER_STATUS_INTERNAL_ERROR; }
+			status = sqlparser_dameng_buffer_append_cstr(&out, "0x", out_error);
+			if (status == SQLPARSER_STATUS_OK) status = sqlparser_dameng_buffer_append_mem(&out, core_sql + index + 2U, end - index - 3U, out_error);
+			if (status != SQLPARSER_STATUS_OK) { sqlparser_dameng_buffer_release(&out); return status; }
+			literal_ordinal++;
+			index = end; continue;
+		}
 		if (core_sql[index] == '\'') {
 			size_t literal_end;
 
@@ -7182,6 +7215,7 @@ static sqlparser_status_t sqlparser_dameng_value_fill_literal(
 		}
 		value->has_literal = 1;
 		value->literal.kind = SQLPARSER_LITERAL_KIND_STRING;
+		value->literal.string_type = SQLPARSER_STRING_TYPE_PLAIN;
 		value->literal.string_value = value->literal_string_value;
 		return SQLPARSER_STATUS_OK;
 	}

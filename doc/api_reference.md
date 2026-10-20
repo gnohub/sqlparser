@@ -2,7 +2,7 @@
 
 本文档说明 `sqlparser` 公共 C API 的主要类型、生命周期规则、结构化读取接口和改写接口。
 
-本手册描述 2.17.8 的 API，公共函数签名与结构体布局和 2.17.7 一致。
+本手册描述 2.17.9 的 API。字面量读写结构新增 `string_type`，调用方需重新编译并将字面量输入结构零初始化；公共函数签名不变。
 patch/deparse 失败后 handle 不可复用，与 2.16.x 的回滚规则不同，详见[发布说明](../RELEASE_NOTES.md)。
 
 ## 概述
@@ -41,7 +41,7 @@ int main(void)
     const char *sql = "UPDATE public.users SET name = 'bob' WHERE id = 1";
     sqlparser_handle_t *handle = NULL;
     sqlparser_error_t err;
-    sqlparser_literal_value_t value;
+    sqlparser_literal_value_t value = {0};
     char *out_sql = NULL;
 
     if (sqlparser_parse(sql, &handle, &err) != SQLPARSER_STATUS_OK) {
@@ -458,6 +458,12 @@ sqlparser_control_item_at(&flow, root_item_index, &root, &err);
 | `sqlparser_statement_set_literal()` | 改写指定 literal |
 
 `sqlparser_literal_view_t.quoted_identifier` 为 `1` 时，表示字符串 literal 来源于带引号标识符 token，例如 `ALTER SESSION SET CURRENT_SCHEMA="AppMixed"` 中的 schema 值。普通字符串字面量和未加引号标识符该字段为 `0`。
+
+`sqlparser_literal_view_t.string_type` 和 `sqlparser_literal_value_t.string_type` 均为 `uint8_t`，仅用于字符串 literal。读取时返回具体形式；写入时 `SQLPARSER_STRING_TYPE_AUTO`（`0`）沿用既有规则，`PLAIN` 显式输出普通字符串，其他 `SQLPARSER_STRING_TYPE_*` 宏指定对应形式。不支持的方言组合返回错误。View JSON 的既有格式不变，类型通过 C 读取接口获取。
+
+字符集组合使用字符集的 `*_TEXT` 宏及 `SQLPARSER_STRING_TYPE_CHARSET_HEX()`、`CHARSET_HEX_0X()`、`CHARSET_BIT()`、`CHARSET_BIT_0B()` 宏，例如 `SQLPARSER_STRING_TYPE_CHARSET_HEX(SQLPARSER_STRING_TYPE_UTF8MB4_TEXT)`。类型不记录前缀大小写、Q 分隔符或 dollar tag。
+
+`string_value` 保持文本内容，只执行必要的 SQL 转义，不进行字符集转换或二进制编解码。十六进制内容 `4142` 配合 `HEX` 输出 `X'4142'`，位串内容 `0101` 配合 `BIT` 输出 `B'0101'`。输入结构应使用 `sqlparser_literal_value_t value = {0};` 初始化，再设置 `kind`、内容及可选类型。
 
 ### INSERT
 

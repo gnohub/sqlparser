@@ -509,6 +509,7 @@ sqlparser_status_t sqlparser_insert_cell_literal(
 	return sqlparser_fill_literal_view_from_a_const_with_sql(
 		literal,
 		sqlparser_effective_parser_sql(handle),
+		handle,
 		out_literal,
 		out_error);
 }
@@ -562,7 +563,8 @@ sqlparser_status_t sqlparser_insert_set_cell_literal(
 			handle->dialect,
 			handle->dialect_state);
 	rendered_sql = NULL;
-	if (multi_insert) {
+	if (multi_insert && !(value != NULL && value->kind == SQLPARSER_LITERAL_KIND_STRING &&
+	    value->string_type != SQLPARSER_STRING_TYPE_AUTO)) {
 		status = sqlparser_dialect_multi_insert_render_literal_value(
 			handle,
 			value,
@@ -571,7 +573,7 @@ sqlparser_status_t sqlparser_insert_set_cell_literal(
 		if (status != SQLPARSER_STATUS_OK) {
 			return status;
 		}
-	} else {
+	} else if (!multi_insert) {
 		memset(&current_literal, 0, sizeof(current_literal));
 		status = sqlparser_insert_cell_literal(
 			handle,
@@ -592,7 +594,7 @@ sqlparser_status_t sqlparser_insert_set_cell_literal(
 	memset(&patch, 0, sizeof(patch));
 	patch.op = SQLPARSER_PATCH_REPLACE;
 	patch.sql = rendered_sql;
-	patch.literal = multi_insert ? NULL : value;
+	patch.literal = rendered_sql != NULL ? NULL : value;
 	status = sqlparser_selector_apply_single_patch(
 		handle,
 		&selector,

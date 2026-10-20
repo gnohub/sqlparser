@@ -5,6 +5,92 @@
 #include "sqlparser_dialect_ast_surface_internal.h"
 #include "sqlparser_dialect_national_literal_internal.h"
 
+static const char *const sqlparser_string_charsets[] = {
+	"armscii8", "ascii", "big5", "binary", "cp1250", "cp1251", "cp1256", "cp1257",
+	"cp850", "cp852", "cp866", "cp932", "dec8", "eucjpms", "euckr", "gb18030",
+	"gb2312", "gbk", "geostd8", "greek", "hebrew", "hp8", "keybcs2", "koi8r",
+	"koi8u", "latin1", "latin2", "latin5", "latin7", "macce", "macroman", "sjis",
+	"swe7", "tis620", "ucs2", "ujis", "utf16", "utf16le", "utf32", "utf8mb3",
+	"utf8mb4", "utf8"
+};
+
+const char *sqlparser_dialect_string_charset(uint8_t type)
+{
+	return type >= 13U && type < 223U ? sqlparser_string_charsets[(type - 13U) / 5U] : NULL;
+}
+
+uint8_t sqlparser_dialect_string_type(const char *sql, size_t length)
+{
+	size_t i, pos;
+	uint8_t form;
+	if (sql == NULL || length == 0U) return SQLPARSER_STRING_TYPE_UNKNOWN;
+	if (sql[0] == '\'' || sql[0] == '"') return SQLPARSER_STRING_TYPE_PLAIN;
+	if (sql[0] == '$') return SQLPARSER_STRING_TYPE_DOLLAR;
+	if (length >= 2U && sql[0] == '0') {
+		if (sql[1] == 'x' || sql[1] == 'X') return SQLPARSER_STRING_TYPE_HEX_0X;
+		if (sql[1] == 'b' || sql[1] == 'B') return SQLPARSER_STRING_TYPE_BIT_0B;
+	}
+	if (length >= 3U && (sql[1] == '\'' || sql[1] == '"')) {
+		switch (sql[0] | 32) {
+			case 'n': return SQLPARSER_STRING_TYPE_NATIONAL;
+			case 'u': return SQLPARSER_STRING_TYPE_ORACLE_U;
+			case 'q': return SQLPARSER_STRING_TYPE_ALTERNATIVE;
+			case 'e': return SQLPARSER_STRING_TYPE_ESCAPE;
+			case 'x': return SQLPARSER_STRING_TYPE_HEX;
+			case 'b': return SQLPARSER_STRING_TYPE_BIT;
+		}
+	}
+	if (length >= 4U && sql[2] == '\'') {
+		if ((sql[0] | 32) == 'n' && (sql[1] | 32) == 'q') return SQLPARSER_STRING_TYPE_NATIONAL_ALTERNATIVE;
+		if ((sql[0] | 32) == 'u' && sql[1] == '&') return SQLPARSER_STRING_TYPE_UNICODE_ESCAPE;
+	}
+	if (sql[0] != '_') return SQLPARSER_STRING_TYPE_UNKNOWN;
+	for (pos = 1U; pos < length && sqlparser_public_char_is_ident((unsigned char)sql[pos]); pos++) {}
+	for (i = 0U; i < sizeof(sqlparser_string_charsets) / sizeof(sqlparser_string_charsets[0]); i++) {
+		size_t j;
+		const char *name = sqlparser_string_charsets[i];
+		for (j = 0U; j + 1U < pos && name[j] != '\0' && (sql[j + 1U] | 32) == name[j]; j++) {}
+		if (j + 1U != pos || name[j] != '\0') continue;
+		while (pos < length && (sql[pos] == ' ' || sql[pos] == '\t' || sql[pos] == '\r' || sql[pos] == '\n')) pos++;
+		if (pos < length && sql[pos] == '_') return SQLPARSER_STRING_TYPE_UNKNOWN;
+		form = sqlparser_dialect_string_type(sql + pos, length - pos);
+		if (form == SQLPARSER_STRING_TYPE_PLAIN) form = 0U;
+		else if (form >= SQLPARSER_STRING_TYPE_HEX && form <= SQLPARSER_STRING_TYPE_BIT_0B) form = (uint8_t)(form - SQLPARSER_STRING_TYPE_HEX + 1U);
+		else return SQLPARSER_STRING_TYPE_UNKNOWN;
+		return (uint8_t)(13U + i * 5U + form);
+	}
+	return SQLPARSER_STRING_TYPE_UNKNOWN;
+}
+
+size_t sqlparser_dialect_string_literal_end(
+	sqlparser_dialect_t dialect, const char *sql, size_t start, size_t length)
+{
+	size_t pos = start, end;
+	uint8_t type;
+	if (sql == NULL || start >= length) return start;
+	type = sqlparser_dialect_string_type(sql + start, length - start);
+	if (type == SQLPARSER_STRING_TYPE_UNKNOWN) return start;
+	if (type >= 13U && type < 223U) {
+		pos++;
+		while (pos < length && sqlparser_public_char_is_ident((unsigned char)sql[pos])) pos++;
+		pos = sqlparser_public_skip_space(sql, pos);
+		if (pos >= length) return start;
+		type = sqlparser_dialect_string_type(sql + pos, length - pos);
+	}
+	if (type == SQLPARSER_STRING_TYPE_HEX_0X || type == SQLPARSER_STRING_TYPE_BIT_0B) {
+		pos += 2U;
+		end = pos;
+		while (end < length && (type == SQLPARSER_STRING_TYPE_BIT_0B ? sql[end] == '0' || sql[end] == '1' :
+			(sql[end] >= '0' && sql[end] <= '9') || (sql[end] >= 'a' && sql[end] <= 'f') || (sql[end] >= 'A' && sql[end] <= 'F'))) end++;
+		return end > pos ? end : start;
+	}
+	if (type == SQLPARSER_STRING_TYPE_UNICODE_ESCAPE) return sqlparser_dialect_unicode_literal_end(sql, pos);
+	if (type == SQLPARSER_STRING_TYPE_NATIONAL || type == SQLPARSER_STRING_TYPE_ORACLE_U ||
+	    type == SQLPARSER_STRING_TYPE_ESCAPE || type == SQLPARSER_STRING_TYPE_HEX || type == SQLPARSER_STRING_TYPE_BIT) pos++;
+	end = sqlparser_public_skip_quoted_or_comment(dialect, sql, pos);
+	return end > pos && end <= length ? end : start;
+}
+
 size_t sqlparser_dialect_string_prefix_length(
 	sqlparser_dialect_t dialect, const char *sql)
 {
