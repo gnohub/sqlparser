@@ -1,17 +1,15 @@
-# v2.17.9 Release Notes
+# v2.17.10 Release Notes
 
-Version 2.17.9 adds string-literal type reading and explicit rewrite forms.
+Version 2.17.10 exposes identifier delimiter state in name views.
 
 ## Changes
 
-- Add one-byte `string_type` fields to distinguish ordinary strings, national strings, escape forms, charset introducers, hexadecimal literals, and bit literals.
-- Retain existing rewrite rules by default; explicit types select SQL forms supported by the dialect. Payloads remain textual, without charset conversion or binary encoding/decoding.
-- Add type-reading and rewrite regression coverage across all 13 dialect entries.
+- `quoted_identifier` is 1 for a known delimited name and 0 for a bare name or one without a located source token. For example, `CLOSE "MiX"` and `CLOSE MiX` both return `MiX` in `value`, with flags 1 and 0 respectively.
+- Scalar, bulk, and selector readers agree. After an explicit name rewrite, the flag reflects the replacement spelling.
 
 ## API Compatibility
 
-- `sqlparser_literal_view_t` and `sqlparser_literal_value_t` gain `uint8_t string_type`. Callers must recompile and zero-initialize literal input structures; `SQLPARSER_STRING_TYPE_AUTO` is the default value `0`.
-- No public functions are added. Selectors and calling rules remain unchanged.
+- `sqlparser_name_view_t` gains `unsigned char quoted_identifier`. Public function signatures and selectors are unchanged; callers must recompile against the new header.
 
 ## Calling Rules
 

@@ -3,9 +3,8 @@
 This document describes the public C API types, lifecycle rules, structured
 read APIs, and rewrite APIs exposed by `sqlparser`.
 
-This reference describes the 2.17.9 API. Literal read/write structures gain
-`string_type`; callers must recompile and zero-initialize literal input structures.
-Public function signatures are unchanged. A handle cannot be reused
+Recompile callers against the 2.17.10 public header and zero-initialize literal
+input structures. A handle cannot be reused
 after patch/deparse failure, unlike the rollback behavior in 2.16.x.
 See the [Release notes](../RELEASE_NOTES.en.md).
 
@@ -538,6 +537,8 @@ name API exposes identifier atoms explicitly supported for reading and
 rewriting; other AST string fields,
 including keywords, operators, structural control values, literals, and
 payloads, are not exposed as names.
+
+`sqlparser_name_view_t.quoted_identifier` reports the delimiter on a particular name occurrence. Both `CLOSE "MiX"` and `CLOSE MiX` return `value = "MiX"`, with flags 1 and 0 respectively. Scalar, bulk, and selector readers agree; an explicit name patch reports the replacement spelling. Located double-quoted, backtick-quoted and bracketed names are recognized. Names without a located source token, such as an implicit index method, are not marked. The name view has grown since 2.17.9; function signatures are unchanged, and callers must recompile.
 
 ### Literal
 

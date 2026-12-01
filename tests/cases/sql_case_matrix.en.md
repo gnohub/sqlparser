@@ -2,6 +2,12 @@
 
 This file records the regression cases covered by `tests/cases/sql_batch_input.json`. For every final case, the runner requires unchanged SQL to deparse byte for byte, compares the actual View with the expected JSON structure, and executes each patch check independently. A check containing `batch` submits all its members in one apply call. Patched SQL must match `patch.deparse` byte for byte, remain identical after a fresh parse and second deparse, and produce the same View from the patched and freshly parsed handles. When a case provides `bind_occurrences`, the runner also compares `position`, `kind`, `key`, and original `sql` item by item for the source SQL and every patched SQL; repeated keys remain separate and `position` is continuous across the full SQL text.
 
+## Delimiters in Name Views
+
+The 13 dialect fixtures contain 85 positive `*-name-quote-*` cases and 38 independent name-patch checks covering index names, savepoints, and repeated field names in one statement. Prepared statements, cursors and notification channels use their respective dialect syntax. SQL Server cursors are distinct from PostgreSQL prepared statements. MySQL and Dameng statements that expose only internal names after preprocessing are outside this set.
+
+`name_views` is an array of lists in statement order. Each assertion specifies a name index, `owner_type`, `field_name`, decoded `value`, and boolean `quoted_identifier`. Only names present in the SQL are indexed; an empty list asserts that the statement exposes no names, distinguishing `CLOSE ALL` from `CLOSE "ALL"`. Single, bulk, and selector reads must agree. Name patches are checked on both the patched handle and a fresh parse; existing View and deparse assertions remain unchanged. See the [dialect syntax references](sql_case_matrix.md#通用名称的定界符).
+
 ## Literal String-Type Read/Write Contract
 
 The 13 existing JSON fixtures contain 73 positive `*-literal-type-*` cases and 284 independent typed-literal patch checks. Another 336 existing cases have type-reading assertions.

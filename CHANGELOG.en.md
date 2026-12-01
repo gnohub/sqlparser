@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.17.10
+
+- Add `quoted_identifier` to name views to distinguish delimited and bare source names without changing the contents or case of `value`. Scalar, bulk, and selector reads agree.
+- Report the new delimiter state after an explicit name rewrite. Public function signatures are unchanged; callers must recompile.
+
 ## 2.17.9
 
 - Add one-byte `string_type` fields to literal read/write structures to report string types and explicitly select rewrite forms. The default retains existing rewrite rules.

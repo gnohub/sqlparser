@@ -77,6 +77,19 @@ typedef struct {
 	unsigned schema_identifier_policy;
 } sqlparser_name_context_t;
 
+/* Borrowed for one read; the index-key cursor advances in declaration order. */
+typedef struct {
+	const sqlparser_handle_t *handle;
+	sqlparser_error_t *error;
+	size_t statement_index;
+	size_t index_key;
+	size_t index_position;
+} sqlparser_name_read_t;
+
+sqlparser_status_t sqlparser_name_view_quote(sqlparser_name_read_t *read,
+	ProtobufCMessage *message, const sqlparser_name_context_t *context,
+	char **slot, sqlparser_name_view_t *view);
+
 typedef struct {
 	size_t resume;
 	size_t search_position;
@@ -107,6 +120,7 @@ typedef struct {
 	ProtobufCMessage *target_owner;
 	ProtobufCMessage *target_field_owner;
 	sqlparser_name_view_t *name_view;
+	sqlparser_name_read_t *read;
 } sqlparser_name_search_t;
 
 int sqlparser_name_atom_is_identifier(

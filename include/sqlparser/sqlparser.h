@@ -487,6 +487,8 @@ typedef struct {
 	const char *owner_type;
 	const char *field_name;
 	const char *value;
+	/* 1 for a known delimited spelling; 0 for bare or untracked names. */
+	unsigned char quoted_identifier;
 } sqlparser_name_view_t;
 
 typedef struct {

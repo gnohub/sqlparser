@@ -1,17 +1,15 @@
-# v2.17.9 发布说明
+# v2.17.10 发布说明
 
-2.17.9 增加字面量字符串类型的读取与显式改写支持。
+2.17.10 在名称读取结果中增加标识符定界标志。
 
 ## 变更
 
-- 字面量读写结构增加一字节 `string_type`，区分普通字符串、国家字符、转义形式、字符集引入符及十六进制、位串形式。
-- 默认值沿用既有改写规则，显式类型按目标方言生成 SQL；内容保持文本表示，不进行字符集转换或二进制编解码。
-- 补充 13 个方言入口的类型读取与改写回归用例。
+- `quoted_identifier` 为 1 表示该名称已确认带定界符；裸名或未定位来源的名称为 0。例如，`CLOSE "MiX"` 与 `CLOSE MiX` 的 `value` 均为 `MiX`，标志分别为 1 和 0。
+- 单项、批量及 selector 读取结果一致；显式名称改写后，标志反映替换后的拼写。
 
 ## 接口兼容性
 
-- `sqlparser_literal_view_t` 和 `sqlparser_literal_value_t` 新增 `uint8_t string_type`。调用方需重新编译；字面量输入结构须零初始化，`SQLPARSER_STRING_TYPE_AUTO` 为默认值 `0`。
-- 未新增公共函数，selector 及调用规则保持不变。
+- `sqlparser_name_view_t` 新增 `unsigned char quoted_identifier`。公共函数签名和 selector 保持不变，调用方需使用新头文件重新编译。
 
 ## 调用规则
 

@@ -2240,6 +2240,7 @@ sqlparser_status_t sqlparser_statement_name(
 {
 	PgQuery__Node *statement;
 	sqlparser_name_search_t search;
+	sqlparser_name_read_t read = {.handle = handle, .error = out_error, .statement_index = statement_index};
 	sqlparser_status_t status;
 	sqlparser_handle_t *mutable_handle;
 
@@ -2264,6 +2265,7 @@ sqlparser_status_t sqlparser_statement_name(
 	search.want_target = 1;
 	search.target_index = name_index;
 	search.name_view = out_name;
+	search.read = &read;
 	status = sqlparser_walk_message_names((ProtobufCMessage *)statement, NULL, &search);
 	if (status != SQLPARSER_STATUS_OK) {
 		return status;

@@ -49818,6 +49818,1132 @@
         }
       ],
       "status": "final"
+    },
+    {
+      "name": "postgresql-name-quote-index-bare",
+      "dialect": "postgresql",
+      "sql": "CREATE INDEX MiX ON t (\"MiX\");",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "IndexStmt",
+            "field_name": "idxname",
+            "value": "MiX",
+            "quoted_identifier": false
+          },
+          {
+            "index": 1,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          },
+          {
+            "index": 3,
+            "owner_type": "IndexElem",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "create_index",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "ddl",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "ddl_role": "target",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-index-delimited",
+      "dialect": "postgresql",
+      "sql": "CREATE INDEX \"MiX\" ON t (MiX);",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "IndexStmt",
+            "field_name": "idxname",
+            "value": "MiX",
+            "quoted_identifier": true
+          },
+          {
+            "index": 1,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          },
+          {
+            "index": 3,
+            "owner_type": "IndexElem",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "create_index",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "ddl",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "ddl_role": "target",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-same-name-patch",
+      "dialect": "postgresql",
+      "sql": "SELECT MiX AS \"A\"\"B\", \"MiX\" FROM t;",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "ResTarget",
+            "field_name": "name",
+            "value": "A\"B",
+            "quoted_identifier": true
+          },
+          {
+            "index": 1,
+            "owner_type": "ColumnRef",
+            "field_name": "fields",
+            "value": "MiX",
+            "quoted_identifier": false
+          },
+          {
+            "index": 2,
+            "owner_type": "ColumnRef",
+            "field_name": "fields",
+            "value": "MiX",
+            "quoted_identifier": true
+          },
+          {
+            "index": 3,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          }
+        ]
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].name[1]",
+          "value": "\"MiX\"",
+          "deparse": "SELECT \"MiX\" AS \"A\"\"B\", \"MiX\" FROM t;",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "ResTarget",
+                "field_name": "name",
+                "value": "A\"B",
+                "quoted_identifier": true
+              },
+              {
+                "index": 1,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": true
+              },
+              {
+                "index": 2,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": true
+              },
+              {
+                "index": 3,
+                "owner_type": "RangeVar",
+                "field_name": "relname",
+                "value": "t",
+                "quoted_identifier": false
+              }
+            ]
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].name[2]",
+          "value": "MiX",
+          "deparse": "SELECT MiX AS \"A\"\"B\", MiX FROM t;",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "ResTarget",
+                "field_name": "name",
+                "value": "A\"B",
+                "quoted_identifier": true
+              },
+              {
+                "index": 1,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": false
+              },
+              {
+                "index": 2,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": false
+              },
+              {
+                "index": 3,
+                "owner_type": "RangeVar",
+                "field_name": "relname",
+                "value": "t",
+                "quoted_identifier": false
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "A\"B",
+                  "output_quoted_identifier": true,
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 1,
+                  "kind": "field",
+                  "name": "MiX",
+                  "output_quoted_identifier": true,
+                  "field": 1,
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "MiX",
+                  "target": 0,
+                  "selector": "stmt[0].name[1]"
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "MiX",
+                  "quoted_identifier": true,
+                  "target": 1,
+                  "selector": "stmt[0].name[2]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-savepoints",
+      "dialect": "postgresql",
+      "sql": "BEGIN; SAVEPOINT MiX; ROLLBACK TO SAVEPOINT MiX; RELEASE SAVEPOINT MiX; SAVEPOINT \"MiX\"; ROLLBACK TO SAVEPOINT \"MiX\"; RELEASE SAVEPOINT \"MiX\"; COMMIT;",
+      "name_views": [
+        [],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        []
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "begin",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "savepoint",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "rollback_to",
+            "query_graph": {}
+          },
+          {
+            "index": 3,
+            "keyword": "release",
+            "query_graph": {}
+          },
+          {
+            "index": 4,
+            "keyword": "savepoint",
+            "query_graph": {}
+          },
+          {
+            "index": 5,
+            "keyword": "rollback_to",
+            "query_graph": {}
+          },
+          {
+            "index": 6,
+            "keyword": "release",
+            "query_graph": {}
+          },
+          {
+            "index": 7,
+            "keyword": "commit",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-prepared",
+      "dialect": "postgresql",
+      "sql": "PREPARE MiX AS SELECT 1; EXECUTE MiX; DEALLOCATE MiX; PREPARE \"MiX\" AS SELECT 1; EXECUTE \"MiX\"; DEALLOCATE \"MiX\";",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "PrepareStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ExecuteStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeallocateStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "PrepareStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ExecuteStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeallocateStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "prepare",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "execute",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "deallocate",
+            "query_graph": {}
+          },
+          {
+            "index": 3,
+            "keyword": "prepare",
+            "query_graph": {}
+          },
+          {
+            "index": 4,
+            "keyword": "execute",
+            "query_graph": {}
+          },
+          {
+            "index": 5,
+            "keyword": "deallocate",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-cursors",
+      "dialect": "postgresql",
+      "sql": "BEGIN; DECLARE MiX CURSOR FOR SELECT c FROM t FOR UPDATE; FETCH NEXT FROM MiX; UPDATE t SET c = 2 WHERE CURRENT OF MiX; MOVE NEXT FROM MiX; CLOSE MiX; DECLARE \"MiX\" CURSOR FOR SELECT c FROM t FOR UPDATE; FETCH NEXT FROM \"MiX\"; UPDATE t SET c = 2 WHERE CURRENT OF \"MiX\"; MOVE NEXT FROM \"MiX\"; CLOSE \"MiX\"; COMMIT;",
+      "name_views": [
+        [],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeclareCursorStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          },
+          {
+            "index": 1,
+            "owner_type": "ColumnRef",
+            "field_name": "fields",
+            "value": "c",
+            "quoted_identifier": false
+          },
+          {
+            "index": 2,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "FetchStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          },
+          {
+            "index": 1,
+            "owner_type": "ResTarget",
+            "field_name": "name",
+            "value": "c",
+            "quoted_identifier": false
+          },
+          {
+            "index": 2,
+            "owner_type": "CurrentOfExpr",
+            "field_name": "cursor_name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "FetchStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ClosePortalStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeclareCursorStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": true
+          },
+          {
+            "index": 1,
+            "owner_type": "ColumnRef",
+            "field_name": "fields",
+            "value": "c",
+            "quoted_identifier": false
+          },
+          {
+            "index": 2,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "FetchStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          },
+          {
+            "index": 1,
+            "owner_type": "ResTarget",
+            "field_name": "name",
+            "value": "c",
+            "quoted_identifier": false
+          },
+          {
+            "index": 2,
+            "owner_type": "CurrentOfExpr",
+            "field_name": "cursor_name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "FetchStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ClosePortalStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        []
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "begin",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 3,
+            "keyword": "update",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[3].relation[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "set_list",
+                  "relation": 0,
+                  "column": "c"
+                }
+              ],
+              "dml": {
+                "kind": "update",
+                "insert_mode": "unknown",
+                "target_relation": 0,
+                "assignments": [
+                  {
+                    "target_field": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[3].assignment[0]",
+                    "literal": {
+                      "kind": "integer",
+                      "integer_value": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "index": 4,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 5,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 6,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 7,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 8,
+            "keyword": "update",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[8].relation[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "set_list",
+                  "relation": 0,
+                  "column": "c"
+                }
+              ],
+              "dml": {
+                "kind": "update",
+                "insert_mode": "unknown",
+                "target_relation": 0,
+                "assignments": [
+                  {
+                    "target_field": 0,
+                    "kind": "literal",
+                    "bind_kind": 0,
+                    "selector": "stmt[8].assignment[0]",
+                    "literal": {
+                      "kind": "integer",
+                      "integer_value": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "index": 9,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 10,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 11,
+            "keyword": "commit",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-channels",
+      "dialect": "postgresql",
+      "sql": "LISTEN MiX; NOTIFY /* MiX */ MiX, 'MiX'; UNLISTEN MiX; LISTEN \"MiX\"; NOTIFY /* MiX */ \"MiX\", 'MiX'; UNLISTEN \"MiX\";",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "ListenStmt",
+            "field_name": "conditionname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "NotifyStmt",
+            "field_name": "conditionname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "UnlistenStmt",
+            "field_name": "conditionname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ListenStmt",
+            "field_name": "conditionname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "NotifyStmt",
+            "field_name": "conditionname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "UnlistenStmt",
+            "field_name": "conditionname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 3,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 4,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 5,
+            "keyword": "other",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-quoted-keyword",
+      "dialect": "postgresql",
+      "sql": "PREPARE \"ALL\" AS SELECT 1; DEALLOCATE PREPARE \"ALL\"; BEGIN; DECLARE \"ALL\" CURSOR FOR SELECT 1; CLOSE /* ALL */ \"ALL\"; COMMIT;",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "PrepareStmt",
+            "field_name": "name",
+            "value": "ALL",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeallocateStmt",
+            "field_name": "name",
+            "value": "ALL",
+            "quoted_identifier": true
+          }
+        ],
+        [],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeclareCursorStmt",
+            "field_name": "portalname",
+            "value": "ALL",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ClosePortalStmt",
+            "field_name": "portalname",
+            "value": "ALL",
+            "quoted_identifier": true
+          }
+        ],
+        []
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "prepare",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "deallocate",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "begin",
+            "query_graph": {}
+          },
+          {
+            "index": 3,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 4,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 5,
+            "keyword": "commit",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-deallocate-patch",
+      "dialect": "postgresql",
+      "sql": "DEALLOCATE \"MiX\";",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "DeallocateStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ]
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].name[0]",
+          "value": "renamed",
+          "deparse": "DEALLOCATE renamed;",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "DeallocateStmt",
+                "field_name": "name",
+                "value": "renamed",
+                "quoted_identifier": false
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "deallocate",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-close-patch",
+      "dialect": "postgresql",
+      "sql": "CLOSE MiX;",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "ClosePortalStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ]
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].name[0]",
+          "value": "\"MiX\"",
+          "deparse": "CLOSE \"MiX\";",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "ClosePortalStmt",
+                "field_name": "portalname",
+                "value": "MiX",
+                "quoted_identifier": true
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "other",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "postgresql-name-quote-all-keywords",
+      "dialect": "postgresql",
+      "sql": "BEGIN; DEALLOCATE ALL; CLOSE ALL; COMMIT;",
+      "name_views": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "begin",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "deallocate",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 3,
+            "keyword": "commit",
+            "query_graph": {}
+          }
+        ]
+      }
     }
   ]
 }

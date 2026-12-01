@@ -20562,6 +20562,559 @@
           "deparse": "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v, [merge_backup] = s.v + 1;"
         }
       ]
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-index-bare",
+      "sql": "CREATE INDEX MiX ON t ([MiX]);",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "IndexStmt",
+            "field_name": "idxname",
+            "value": "MiX",
+            "quoted_identifier": false
+          },
+          {
+            "index": 1,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          },
+          {
+            "index": 3,
+            "owner_type": "IndexElem",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "create_index",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "ddl",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "ddl_role": "target",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-index-delimited",
+      "sql": "CREATE INDEX [MiX] ON t (MiX);",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "IndexStmt",
+            "field_name": "idxname",
+            "value": "MiX",
+            "quoted_identifier": true
+          },
+          {
+            "index": 1,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          },
+          {
+            "index": 3,
+            "owner_type": "IndexElem",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "create_index",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "ddl",
+                  "relations": [
+                    0
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "ddl_role": "target",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-same-name-patch",
+      "sql": "SELECT MiX AS [A B], [MiX] FROM t;",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "ResTarget",
+            "field_name": "name",
+            "value": "A B",
+            "quoted_identifier": true
+          },
+          {
+            "index": 1,
+            "owner_type": "ColumnRef",
+            "field_name": "fields",
+            "value": "MiX",
+            "quoted_identifier": false
+          },
+          {
+            "index": 2,
+            "owner_type": "ColumnRef",
+            "field_name": "fields",
+            "value": "MiX",
+            "quoted_identifier": true
+          },
+          {
+            "index": 3,
+            "owner_type": "RangeVar",
+            "field_name": "relname",
+            "value": "t",
+            "quoted_identifier": false
+          }
+        ]
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].name[1]",
+          "value": "[MiX]",
+          "deparse": "SELECT [MiX] AS [A B], [MiX] FROM t;",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "ResTarget",
+                "field_name": "name",
+                "value": "A B",
+                "quoted_identifier": true
+              },
+              {
+                "index": 1,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": true
+              },
+              {
+                "index": 2,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": true
+              },
+              {
+                "index": 3,
+                "owner_type": "RangeVar",
+                "field_name": "relname",
+                "value": "t",
+                "quoted_identifier": false
+              }
+            ]
+          ]
+        },
+        {
+          "action": "replace",
+          "target": "stmt[0].name[2]",
+          "value": "MiX",
+          "deparse": "SELECT MiX AS [A B], MiX FROM t;",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "ResTarget",
+                "field_name": "name",
+                "value": "A B",
+                "quoted_identifier": true
+              },
+              {
+                "index": 1,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": false
+              },
+              {
+                "index": 2,
+                "owner_type": "ColumnRef",
+                "field_name": "fields",
+                "value": "MiX",
+                "quoted_identifier": false
+              },
+              {
+                "index": 3,
+                "owner_type": "RangeVar",
+                "field_name": "relname",
+                "value": "t",
+                "quoted_identifier": false
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "select",
+            "query_graph": {
+              "root": 0,
+              "blocks": [
+                {
+                  "kind": "select",
+                  "relations": [
+                    0
+                  ],
+                  "targets": [
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "block": 0,
+                  "kind": "base",
+                  "table": "t",
+                  "selector": "stmt[0].relation[0]"
+                }
+              ],
+              "targets": [
+                {
+                  "block": 0,
+                  "ordinal": 0,
+                  "kind": "field",
+                  "name": "A B",
+                  "output_quoted_identifier": true,
+                  "field": 0,
+                  "selector": "stmt[0].select_target[0][0]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                },
+                {
+                  "block": 0,
+                  "ordinal": 1,
+                  "kind": "field",
+                  "name": "MiX",
+                  "output_quoted_identifier": true,
+                  "field": 1,
+                  "selector": "stmt[0].select_target[0][1]",
+                  "target_list_selector": "stmt[0].select_targets[0]"
+                }
+              ],
+              "fields": [
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "MiX",
+                  "target": 0,
+                  "selector": "stmt[0].name[1]"
+                },
+                {
+                  "block": 0,
+                  "clause": "select_list",
+                  "relation": 0,
+                  "column": "MiX",
+                  "quoted_identifier": true,
+                  "target": 1,
+                  "selector": "stmt[0].name[2]"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-savepoints",
+      "sql": "BEGIN TRANSACTION; SAVE TRANSACTION MiX; SAVE TRANSACTION [MiX]; ROLLBACK TRANSACTION;",
+      "name_views": [
+        [],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "TransactionStmt",
+            "field_name": "savepoint_name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        []
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "begin",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "savepoint",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "savepoint",
+            "query_graph": {}
+          },
+          {
+            "index": 3,
+            "keyword": "rollback",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-cursor-bare",
+      "sql": "FETCH NEXT FROM MiX; CLOSE MiX; DEALLOCATE MiX;",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "FetchStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ClosePortalStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeallocateStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "deallocate",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-cursor-delimited",
+      "sql": "FETCH NEXT FROM [MiX]; CLOSE [MiX]; DEALLOCATE [MiX];",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "FetchStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "ClosePortalStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "owner_type": "DeallocateStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ]
+      ],
+      "patch": [],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 1,
+            "keyword": "other",
+            "query_graph": {}
+          },
+          {
+            "index": 2,
+            "keyword": "deallocate",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-deallocate-patch",
+      "sql": "DEALLOCATE [MiX];",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "DeallocateStmt",
+            "field_name": "name",
+            "value": "MiX",
+            "quoted_identifier": true
+          }
+        ]
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].name[0]",
+          "value": "renamed",
+          "deparse": "DEALLOCATE renamed;",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "DeallocateStmt",
+                "field_name": "name",
+                "value": "renamed",
+                "quoted_identifier": false
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "deallocate",
+            "query_graph": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "kingbase-sqlserver-name-quote-close-patch",
+      "sql": "CLOSE MiX;",
+      "name_views": [
+        [
+          {
+            "index": 0,
+            "owner_type": "ClosePortalStmt",
+            "field_name": "portalname",
+            "value": "MiX",
+            "quoted_identifier": false
+          }
+        ]
+      ],
+      "patch": [
+        {
+          "action": "replace",
+          "target": "stmt[0].name[0]",
+          "value": "[MiX]",
+          "deparse": "CLOSE [MiX];",
+          "name_views": [
+            [
+              {
+                "index": 0,
+                "owner_type": "ClosePortalStmt",
+                "field_name": "portalname",
+                "value": "MiX",
+                "quoted_identifier": true
+              }
+            ]
+          ]
+        }
+      ],
+      "status": "final",
+      "view": {
+        "statements": [
+          {
+            "index": 0,
+            "keyword": "other",
+            "query_graph": {}
+          }
+        ]
+      }
     }
   ]
 }

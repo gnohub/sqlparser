@@ -482,16 +482,29 @@ static int sqlparser_identifier_token_is_word(
 	return 1;
 }
 
+static int sqlparser_relation_object_spelling_source(const sqlparser_handle_t *handle,
+	const PgQuery__RangeVar *relation, sqlparser_identifier_source_t *source)
+{
+	const char *spelling = NULL;
+	size_t length;
+	(void)sqlparser_dialect_relation_object_name(
+		handle->dialect_ops, handle->dialect_state, relation->relname, &spelling);
+	if (!spelling || !spelling[0]) return 0;
+	length = strlen(spelling);
+	source->known = 1;
+	source->quoted = sqlparser_identifier_spelling_is_quoted(spelling, length);
+	source->delimited = sqlparser_identifier_spelling_is_delimited(spelling, length);
+	return 1;
+}
+
 static void sqlparser_range_var_identifier_sources(
 	const sqlparser_handle_t *handle,
 	const PgQuery__RangeVar *range_var,
 	sqlparser_graph_relation_identifier_t *out_identifiers)
 {
 	const char *link_spelling;
-	const char *object_spelling;
 	size_t component_count;
 	size_t link_spelling_length;
-	size_t object_spelling_length;
 
 	if (out_identifiers == NULL) {
 		return;
@@ -513,24 +526,7 @@ static void sqlparser_range_var_identifier_sources(
 		range_var->location,
 		component_count - 1U,
 		&out_identifiers->object);
-	object_spelling = NULL;
-	(void)sqlparser_dialect_relation_object_name(
-		handle->dialect_ops,
-		handle->dialect_state,
-		range_var->relname,
-		&object_spelling);
-	if (object_spelling != NULL && object_spelling[0] != '\0') {
-		object_spelling_length = strlen(object_spelling);
-		out_identifiers->object.known = 1;
-		out_identifiers->object.quoted =
-			sqlparser_identifier_spelling_is_quoted(
-				object_spelling,
-				object_spelling_length);
-		out_identifiers->object.delimited =
-			sqlparser_identifier_spelling_is_delimited(
-				object_spelling,
-				object_spelling_length);
-	}
+	(void)sqlparser_relation_object_spelling_source(handle, range_var, &out_identifiers->object);
 	link_spelling = sqlparser_dialect_relation_link_sql(
 		handle->dialect_ops,
 		handle->dialect_state,
@@ -18888,8 +18884,8 @@ static int sqlparser_graph_target_list_boundary(
 }
 
 static sqlparser_identifier_source_t
-sqlparser_graph_res_target_identifier_source(
-	const sqlparser_graph_build_t *build,
+sqlparser_res_target_identifier_source(
+	const sqlparser_handle_t *handle,
 	const PgQuery__ResTarget *target)
 {
 	sqlparser_identifier_source_t last_identifier;
@@ -18903,16 +18899,16 @@ sqlparser_graph_res_target_identifier_source(
 
 	memset(&last_identifier, 0, sizeof(last_identifier));
 	memset(&source, 0, sizeof(source));
-	if (build == NULL || build->handle == NULL ||
+	if (handle == NULL ||
 	    target == NULL || target->name == NULL ||
 	    target->name[0] == '\0') {
 		return source;
 	}
 	if (sqlparser_identifier_mutation_for_source_slot(
-		    build->handle,
+		    handle,
 		    (const char *const *)&target->name) != NULL) {
 		(void)sqlparser_current_identifier_source(
-			build->handle,
+			handle,
 			(const char *const *)&target->name,
 			target->location,
 			0U,
@@ -18921,15 +18917,15 @@ sqlparser_graph_res_target_identifier_source(
 	}
 	if (target->location < 0) {
 		(void)sqlparser_identifier_component_source(
-			build->handle,
+			handle,
 			target->location,
 			0U,
 			&source,
 			NULL);
 		return source;
 	}
-	sql = build->handle->parser_sql;
-	length = build->handle->parser_sql_len;
+	sql = handle->parser_sql;
+	length = handle->parser_sql_len;
 	position = (size_t)target->location;
 	if (position >= length) {
 		return source;
@@ -19004,7 +19000,7 @@ sqlparser_graph_res_target_identifier_source(
 		memset(&token_source, 0, sizeof(token_source));
 		if (depth == 0U && bracket_depth == 0U &&
 		    !sqlparser_identifier_component_source(
-			    build->handle,
+			    handle,
 			    (int)position,
 			    0U,
 			    &token_source,
@@ -19059,6 +19055,232 @@ sqlparser_graph_res_target_identifier_source(
 	return source.known ? source : last_identifier;
 }
 
+/* Parser-SQL tokens, bounded by RawStmt. Values and comments are indivisible:
+ * a word or comma in a literal cannot identify a name slot. */
+static size_t sqlparser_name_next_token(const char *sql, size_t end, size_t *pos)
+{
+	size_t start = sqlparser_identifier_skip_trivia(sql, end, *pos), next;
+	int quoted;
+	if (start >= end) { *pos = end; return end; }
+	next = sqlparser_public_skip_quoted_or_comment(SQLPARSER_DIALECT_POSTGRESQL, sql, start);
+	if (next == start && !sqlparser_identifier_token(sql, end, start, &next, &quoted))
+		next = start + 1U;
+	*pos = next < end ? next : end;
+	return start;
+}
+
+/* Only nodes with no identifier location need grammar anchors. Use the
+ * statement's own span, never a search for the semantic name. */
+static int sqlparser_name_utility_location(sqlparser_name_read_t *read,
+	ProtobufCMessage *message, const sqlparser_name_context_t *context, char **slot)
+{
+	const sqlparser_handle_t *h = read->handle;
+	const char *sql = h->parser_sql;
+	PgQuery__RawStmt *raw;
+	PgQuery__Node *root;
+	size_t s, pos, end, start, depth = 0U;
+	unsigned fields;
+	const ProtobufCFieldDescriptor *active;
+	if (sqlparser_control_statement_ast_index(h, read->statement_index, &s, NULL) != SQLPARSER_STATUS_OK ||
+	    !h->ast || !h->ast->stmts || s >= h->ast->n_stmts || !(raw = h->ast->stmts[s]) || !(root = raw->stmt) ||
+	    raw->stmt_location < 0 || (pos = (size_t)raw->stmt_location) >= h->parser_sql_len ||
+	    raw->stmt_len < 0 || (size_t)raw->stmt_len > h->parser_sql_len - pos) return -1;
+	end = raw->stmt_len ? pos + (size_t)raw->stmt_len : h->parser_sql_len;
+	if (message->descriptor == &pg_query__current_of_expr__descriptor) {
+		ProtobufCMessage *owner = context ? context->field_owner : NULL;
+		PgQuery__RangeVar *table = NULL;
+		if (owner && owner->descriptor == &pg_query__update_stmt__descriptor)
+			table = ((PgQuery__UpdateStmt *)owner)->relation;
+		else if (owner && owner->descriptor == &pg_query__delete_stmt__descriptor)
+			table = ((PgQuery__DeleteStmt *)owner)->relation;
+		if (!table || table->location < 0 || (size_t)table->location < pos ||
+		    (size_t)table->location >= end) return -1;
+		pos = (size_t)table->location;
+		while ((start = sqlparser_name_next_token(sql, end, &pos)) < end) {
+			if (sql[start] == '(' || sql[start] == '[') depth++;
+			else if (sql[start] == ')' || sql[start] == ']') {
+				if (!depth) return -1;
+				depth--;
+			} else if (!depth && sqlparser_identifier_token_is_word(sql, start, pos, "where")) {
+				start = sqlparser_name_next_token(sql, end, &pos);
+				if (!sqlparser_identifier_token_is_word(sql, start, pos, "current")) return -1;
+				start = sqlparser_name_next_token(sql, end, &pos);
+				if (!sqlparser_identifier_token_is_word(sql, start, pos, "of")) return -1;
+				goto next_name;
+			}
+		}
+		return -1;
+	}
+	if (root->node_case == PG_QUERY__NODE__NODE_INDEX_STMT && root->index_stmt) {
+		PgQuery__IndexStmt *idx = root->index_stmt;
+		if (!idx->relation || idx->relation->location < 0 ||
+		    (size_t)idx->relation->location < pos || (size_t)idx->relation->location >= end) return -1;
+		if (slot == &idx->idxname || slot == &idx->access_method) {
+			if (slot == &idx->idxname) {
+				/* CREATE [UNIQUE] INDEX [CONCURRENTLY] [IF NOT EXISTS] name */
+				unsigned words = 2U + !!idx->unique + !!idx->concurrent + (idx->if_not_exists ? 3U : 0U);
+				while (words--) sqlparser_name_next_token(sql, end, &pos);
+			} else {
+				/* An omitted USING has a synthetic "btree", not a source name. */
+				pos = (size_t)idx->relation->location;
+				do {
+					start = sqlparser_name_next_token(sql, end, &pos);
+					if (start >= end || sql[start] == '(') return -1;
+				} while (!sqlparser_identifier_token_is_word(sql, start, pos, "using"));
+			}
+			goto next_name;
+		}
+		if (message->descriptor != &pg_query__index_elem__descriptor ||
+		    slot != &((PgQuery__IndexElem *)message)->name ||
+		    !context || context->field_owner != &idx->base ||
+		    idx->n_index_params > SIZE_MAX - idx->n_index_including_params ||
+		    (idx->n_index_params && !idx->index_params) ||
+		    (idx->n_index_including_params && !idx->index_including_params)) return -1;
+		if (!read->index_position) {
+			pos = (size_t)idx->relation->location;
+			do { start = sqlparser_name_next_token(sql, end, &pos); } while (start < end && sql[start] != '(');
+		} else pos = read->index_position;
+		while (pos < end && read->index_key < idx->n_index_params + idx->n_index_including_params) {
+			size_t k = read->index_key++, token;
+			PgQuery__Node *entry;
+			if (k == idx->n_index_params) {
+				start = sqlparser_name_next_token(sql, end, &pos);
+				if (!sqlparser_identifier_token_is_word(sql, start, pos, "include")) return -1;
+				start = sqlparser_name_next_token(sql, end, &pos);
+				if (start >= end || sql[start] != '(') return -1;
+			}
+			entry = k < idx->n_index_params ? idx->index_params[k] :
+				idx->index_including_params[k - idx->n_index_params];
+			start = sqlparser_identifier_skip_trivia(sql, end, pos);
+			while ((token = sqlparser_name_next_token(sql, end, &pos)) < end) {
+				if (sql[token] == '(' || sql[token] == '[') depth++;
+				else if (sql[token] == ')' || sql[token] == ']') {
+					if (!depth) break;
+					depth--;
+				} else if (!depth && sql[token] == ',') break;
+			}
+			read->index_position = pos;
+			if (entry && entry->node_case == PG_QUERY__NODE__NODE_INDEX_ELEM &&
+			    entry->index_elem == (PgQuery__IndexElem *)message)
+				return start < end && start <= INT_MAX ? (int)start : -1;
+		}
+		return -1;
+	}
+	active = sqlparser_proto_traversal_fields(&root->base, &fields);
+	if (!fields || *(ProtobufCMessage **)((uint8_t *)root + active->offset) != message) return -1;
+	sqlparser_name_next_token(sql, end, &pos); /* statement keyword */
+	switch (root->node_case) {
+		case PG_QUERY__NODE__NODE_PREPARE_STMT:
+		case PG_QUERY__NODE__NODE_EXECUTE_STMT:
+		case PG_QUERY__NODE__NODE_DECLARE_CURSOR_STMT:
+		case PG_QUERY__NODE__NODE_CLOSE_PORTAL_STMT:
+		case PG_QUERY__NODE__NODE_LISTEN_STMT:
+		case PG_QUERY__NODE__NODE_UNLISTEN_STMT:
+		case PG_QUERY__NODE__NODE_NOTIFY_STMT:
+			break;
+		case PG_QUERY__NODE__NODE_FETCH_STMT:
+			/* The final argument of both FETCH and MOVE is the cursor. */
+			do {
+				start = sqlparser_name_next_token(sql, end, &pos);
+				if (start >= end) return -1;
+			} while (sqlparser_identifier_skip_trivia(sql, end, pos) < end);
+			return start <= INT_MAX ? (int)start : -1;
+		default: return -1;
+	}
+next_name:
+	start = sqlparser_name_next_token(sql, end, &pos);
+	return start < end && start <= INT_MAX ? (int)start : -1;
+}
+
+sqlparser_status_t sqlparser_name_view_quote(sqlparser_name_read_t *read,
+	ProtobufCMessage *message, const sqlparser_name_context_t *context,
+	char **slot, sqlparser_name_view_t *view)
+{
+	const sqlparser_handle_t *h = read->handle;
+	const ProtobufCMessageDescriptor *d = message->descriptor;
+	const sqlparser_identifier_mutation_t *mutation;
+	sqlparser_identifier_source_t source = {0};
+	int location = -1;
+	int target_alias = 0;
+	size_t part = 0U;
+	view->quoted_identifier = 0;
+	if (!h || !h->parser_sql || !h->sql) return SQLPARSER_STATUS_OK;
+	mutation = sqlparser_identifier_mutation_for_source_slot(h, (const char *const *)slot);
+	if (mutation && mutation->spelling && mutation->spelling[0]) {
+		view->quoted_identifier = sqlparser_identifier_spelling_is_delimited(mutation->spelling, strlen(mutation->spelling));
+		return SQLPARSER_STATUS_OK;
+	}
+	/* A semantic-only rename has no input token; the deparser chooses its
+	 * spelling. Never apply this rendering rule to a name read from SQL. */
+	if (mutation && mutation->original && strcmp(mutation->original, *slot) != 0) {
+		view->quoted_identifier = sqlparser_identifier_default_spelling_is_quoted(*slot);
+		return SQLPARSER_STATUS_OK;
+	}
+	if (d == &pg_query__range_var__descriptor) {
+		PgQuery__RangeVar *r = (PgQuery__RangeVar *)message;
+		if (slot == &r->relname && sqlparser_relation_object_spelling_source(h, r, &source)) {
+			view->quoted_identifier = source.delimited;
+			return SQLPARSER_STATUS_OK;
+		}
+		location = r->location;
+		part = (slot != &r->catalogname && r->catalogname && r->catalogname[0]) +
+			(slot == &r->relname && r->schemaname && r->schemaname[0]);
+	} else if (d == &pg_query__res_target__descriptor && context && context->field_owner &&
+	           (context->field_owner->descriptor == &pg_query__select_stmt__descriptor ||
+	            (context->field_name && !strcmp(context->field_name, "returning_list")))) {
+		location = ((PgQuery__ResTarget *)message)->location;
+		target_alias = 1;
+	} else {
+		if (d == &pg_query__string__descriptor && context && context->field_owner) {
+			PgQuery__Node **parts = NULL;
+			size_t count = 0U;
+			ProtobufCMessage *owner = context->field_owner;
+			if (owner->descriptor == &pg_query__column_ref__descriptor) {
+				PgQuery__ColumnRef *c = (PgQuery__ColumnRef *)owner;
+				parts = c->fields; count = c->n_fields; location = c->location;
+			} else if (owner->descriptor == &pg_query__func_call__descriptor &&
+			           context->field_name && !strcmp(context->field_name, "funcname")) {
+				PgQuery__FuncCall *f = (PgQuery__FuncCall *)owner;
+				parts = f->funcname; count = f->n_funcname; location = f->location;
+			} else if (owner->descriptor == &pg_query__type_name__descriptor &&
+			           context->field_name && !strcmp(context->field_name, "names")) {
+				PgQuery__TypeName *t = (PgQuery__TypeName *)owner;
+				parts = t->names; count = t->n_names; location = t->location;
+			}
+			if (parts) {
+				while (part < count && (!parts[part] || parts[part]->node_case != PG_QUERY__NODE__NODE_STRING ||
+				    parts[part]->string != (PgQuery__String *)message)) part++;
+				if (part == count) return SQLPARSER_STATUS_OK;
+			} else location = ((PgQuery__String *)message)->location;
+		} else if (d == &pg_query__deallocate_stmt__descriptor) location = ((PgQuery__DeallocateStmt *)message)->location;
+		else if (d == &pg_query__transaction_stmt__descriptor) location = ((PgQuery__TransactionStmt *)message)->location;
+		else if (d == &pg_query__res_target__descriptor) location = ((PgQuery__ResTarget *)message)->location;
+		else if (d == &pg_query__alias__descriptor) location = ((PgQuery__Alias *)message)->location;
+		else if (d == &pg_query__column_def__descriptor && slot == &((PgQuery__ColumnDef *)message)->colname)
+			location = ((PgQuery__ColumnDef *)message)->location;
+		else if (d == &pg_query__common_table_expr__descriptor && slot == &((PgQuery__CommonTableExpr *)message)->ctename)
+			location = ((PgQuery__CommonTableExpr *)message)->location;
+		else if (d == &pg_query__role_spec__descriptor) location = ((PgQuery__RoleSpec *)message)->location;
+		else if (d == &pg_query__named_arg_expr__descriptor) location = ((PgQuery__NamedArgExpr *)message)->location;
+		else location = sqlparser_name_utility_location(read, message, context, slot);
+	}
+	if (location == -1) return SQLPARSER_STATUS_OK;
+	if (location >= 0 && h->sql != h->parser_sql && !h->identifier_origins) {
+		const sqlparser_identifier_origin_map_t *origins;
+		sqlparser_status_t status = sqlparser_identifier_origins_for_handle(h, &origins, read->error);
+		if (status != SQLPARSER_STATUS_OK) return status;
+	}
+	if (target_alias) {
+		source = sqlparser_res_target_identifier_source(h, (PgQuery__ResTarget *)message);
+	} else {
+		if (mutation && mutation->source_present && mutation->has_source_component)
+			part = mutation->source_component_index;
+		(void)sqlparser_identifier_component_source(h, location, part, &source, NULL);
+	}
+	view->quoted_identifier = source.known && source.delimited;
+	return SQLPARSER_STATUS_OK;
+}
+
 static int sqlparser_graph_build_target(
 	sqlparser_graph_build_t *build,
 	size_t block_index,
@@ -19087,8 +19309,8 @@ static int sqlparser_graph_build_target(
 	target.output_name = res_target != NULL && res_target->name != NULL && res_target->name[0] != '\0' ? res_target->name : NULL;
 	if (target.output_name != NULL) {
 		output_identifier =
-			sqlparser_graph_res_target_identifier_source(
-				build,
+			sqlparser_res_target_identifier_source(
+				build->handle,
 				res_target);
 	}
 	target.target_list_selector.kind = target_list_selector_kind;

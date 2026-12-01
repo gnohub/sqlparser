@@ -1376,34 +1376,18 @@ static sqlparser_status_t sqlparser_record_name_atom(
 		return SQLPARSER_STATUS_OK;
 	}
 
-	if (search->match_slot != NULL) {
-		if (slot == search->match_slot) {
-			if (search->name_view != NULL) {
-				search->name_view->owner_type = owner_type;
-				search->name_view->field_name = field_name;
-				search->name_view->value = *slot;
-			}
-			search->target_slot = slot;
-			search->target_owner = location_owner;
-			search->target_field_owner =
-				context != NULL ? context->field_owner : NULL;
-			search->target_index = search->seen;
-		}
-		search->seen++;
-		return SQLPARSER_STATUS_OK;
-	}
-
-	if (!search->want_target) {
-		search->seen++;
-		return SQLPARSER_STATUS_OK;
-	}
-
-	if (search->seen != search->target_index) {
+	if (search->match_slot ? slot != search->match_slot :
+	    (!search->want_target || search->seen != search->target_index)) {
 		search->seen++;
 		return SQLPARSER_STATUS_OK;
 	}
 
 	if (search->name_view != NULL) {
+		if (search->read != NULL) {
+			sqlparser_status_t status = sqlparser_name_view_quote(
+				search->read, message, context, slot, search->name_view);
+			if (status != SQLPARSER_STATUS_OK) return status;
+		} else search->name_view->quoted_identifier = 0;
 		search->name_view->owner_type = owner_type;
 		search->name_view->field_name = field_name;
 		search->name_view->value = *slot;
@@ -1412,6 +1396,7 @@ static sqlparser_status_t sqlparser_record_name_atom(
 	search->target_owner = location_owner;
 	search->target_field_owner =
 		context != NULL ? context->field_owner : NULL;
+	if (search->match_slot) search->target_index = search->seen;
 	search->seen++;
 	return SQLPARSER_STATUS_OK;
 }

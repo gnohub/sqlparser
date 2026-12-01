@@ -754,6 +754,117 @@ static int sqlparser_case_check_literal_types(
 	return 1;
 }
 
+/* One array per statement. Nonempty arrays specify real source-name slots;
+ * an empty array asserts that the statement exposes no names. */
+static int sqlparser_case_validate_name_views(json_t *expected, char *detail, size_t size)
+{
+	size_t s, i;
+	json_t *row, *item;
+	if (expected == NULL) return 1;
+	if (!json_is_array(expected) || json_array_size(expected) == 0U) {
+		snprintf(detail, size, "name_views must contain a name list per statement");
+		return 0;
+	}
+	json_array_foreach(expected, s, row) {
+		json_int_t last = -1;
+		if (!json_is_array(row)) {
+			snprintf(detail, size, "name_views[%zu] is not an array", s);
+			return 0;
+		}
+		json_array_foreach(row, i, item) {
+			json_int_t index;
+			const char *owner, *field, *value;
+			int quoted;
+			if (json_unpack(item, "{s:I,s:s,s:s,s:s,s:b!}",
+			    "index", &index, "owner_type", &owner, "field_name", &field,
+			    "value", &value, "quoted_identifier", &quoted) != 0 ||
+			    index <= last || (uintmax_t)index > SIZE_MAX || !*owner || !*field || !*value) {
+				snprintf(detail, size, "invalid name_views[%zu][%zu] or unordered name index", s, i);
+				return 0;
+			}
+			last = index;
+		}
+	}
+	return 1;
+}
+
+static int sqlparser_case_check_name_views(const sqlparser_handle_t *handle,
+	const sqlparser_handle_t *reparsed, json_t *expected, char *detail, size_t size)
+{
+	const sqlparser_handle_t *handles[] = {handle, reparsed};
+	static const char *const readers[] = {"single", "bulk", "selector"};
+	sqlparser_error_t error = {0};
+	sqlparser_name_view_t *bulk = NULL;
+	size_t h, s, i;
+	json_t *row, *item;
+	if (expected == NULL) return 1;
+	for (h = 0U; h < (reparsed == NULL ? 1U : 2U); h++) {
+		if (sqlparser_statement_count(handles[h]) != json_array_size(expected)) {
+			snprintf(detail, size, "name_views statement count mismatch");
+			return 0;
+		}
+		json_array_foreach(expected, s, row) {
+			size_t count = 0U, total = 0U;
+			if (sqlparser_statement_name_count(handles[h], s, &count, &error) != SQLPARSER_STATUS_OK ||
+			    (json_array_size(row) == 0U && count != 0U) || count > SIZE_MAX / sizeof(*bulk)) {
+				snprintf(detail, size, "unexpected name count for stmt[%zu]: %zu", s, count);
+				goto fail;
+			}
+			if (count && (bulk = calloc(count, sizeof(*bulk))) == NULL) {
+				snprintf(detail, size, "out of memory reading names");
+				goto fail;
+			}
+			if (sqlparser_statement_names(handles[h], s, bulk, count, &total, &error) != SQLPARSER_STATUS_OK ||
+			    total != count) {
+				snprintf(detail, size, "bulk name count mismatch for stmt[%zu]", s);
+				goto fail;
+			}
+			json_array_foreach(row, i, item) {
+				size_t index = (size_t)json_integer_value(json_object_get(item, "index")), r;
+				const char *owner = json_string_value(json_object_get(item, "owner_type"));
+				const char *field = json_string_value(json_object_get(item, "field_name"));
+				const char *value = json_string_value(json_object_get(item, "value"));
+				int quoted = json_is_true(json_object_get(item, "quoted_identifier"));
+				sqlparser_name_view_t single, selected;
+				const sqlparser_name_view_t *views[] = {&single, NULL, &selected};
+				sqlparser_selector_t selector = {0};
+				selector.kind = SQLPARSER_SELECTOR_KIND_NAME;
+				selector.statement_index = s;
+				selector.item_index = index;
+				if (index >= count ||
+				    sqlparser_statement_name(handles[h], s, index, &single, &error) != SQLPARSER_STATUS_OK ||
+				    sqlparser_selector_name(handles[h], &selector, &selected, &error) != SQLPARSER_STATUS_OK) {
+					snprintf(detail, size, "failed to read stmt[%zu].name[%zu]: %.120s", s, index, error.message);
+					goto fail;
+				}
+				views[1] = &bulk[index];
+				for (r = 0U; r < 3U; r++) {
+					const sqlparser_name_view_t *v = views[r];
+					if (!v->owner_type || strcmp(v->owner_type, owner) ||
+					    !v->field_name || strcmp(v->field_name, field) ||
+					    !v->value || strcmp(v->value, value)) {
+						snprintf(detail, size, "%s %s stmt[%zu].name[%zu]: owner, field or value mismatch",
+							h ? "reparsed" : "current", readers[r], s, index);
+						goto fail;
+					}
+					if (v->quoted_identifier != quoted) {
+						snprintf(detail, size, "%s %s stmt[%zu].name[%zu]: expected quoted_identifier=%d, got %d",
+							h ? "reparsed" : "current", readers[r], s, index,
+							quoted, (int)v->quoted_identifier);
+						goto fail;
+					}
+				}
+			}
+			free(bulk);
+			bulk = NULL;
+		}
+	}
+	return 1;
+fail:
+	free(bulk);
+	return 0;
+}
+
 static int sqlparser_case_validate_case(
 	json_t *item,
 	int allow_dialect,
@@ -761,11 +872,11 @@ static int sqlparser_case_validate_case(
 	size_t detail_size)
 {
 	static const char *const fixed_keys[] = {
-		"name", "sql", "view", "patch", "status", "bind_occurrences", "literal_types"
+		"name", "sql", "view", "patch", "status", "bind_occurrences", "literal_types", "name_views"
 	};
 	static const char *const mixed_keys[] = {
 		"name", "sql", "view", "patch", "status", "dialect",
-		"bind_occurrences", "literal_types"
+		"bind_occurrences", "literal_types", "name_views"
 	};
 	json_t *bind_occurrences;
 	json_t *patches;
@@ -819,8 +930,8 @@ static int sqlparser_case_validate_case(
 		    bind_occurrences, detail, detail_size)) {
 		return 0;
 	}
-	return sqlparser_case_validate_literal_types(
-		json_object_get(item, "literal_types"), detail, detail_size);
+	return sqlparser_case_validate_literal_types(json_object_get(item, "literal_types"), detail, detail_size) &&
+		sqlparser_case_validate_name_views(json_object_get(item, "name_views"), detail, detail_size);
 }
 
 static int sqlparser_case_prepare_patch(
@@ -834,7 +945,7 @@ static int sqlparser_case_prepare_patch(
 	size_t detail_size)
 {
 	static const char *const normal_keys[] = {
-		"action", "target", "value", "literal", "deparse", "bind_occurrences", "literal_types"
+		"action", "target", "value", "literal", "deparse", "bind_occurrences", "literal_types", "name_views"
 	};
 	static const char *const literal_keys[] = {"kind", "string_value", "string_type"};
 	static const char *const insert_keys[] = {
@@ -1092,7 +1203,7 @@ static int sqlparser_case_run_patch(
 	sqlparser_case_runner_stats_t *stats)
 {
 	static const char *const batch_keys[] = {
-		"batch", "deparse", "bind_occurrences", "literal_types"
+		"batch", "deparse", "bind_occurrences", "literal_types", "name_views"
 	};
 	sqlparser_parse_options_t options;
 	sqlparser_patch_list_t patches;
@@ -1137,7 +1248,8 @@ static int sqlparser_case_run_patch(
 	if (!sqlparser_case_validate_bind_occurrences(
 		    json_object_get(patch_json, "bind_occurrences"), detail, sizeof(detail)) ||
 	    !sqlparser_case_validate_literal_types(
-		    json_object_get(patch_json, "literal_types"), detail, sizeof(detail))) {
+		    json_object_get(patch_json, "literal_types"), detail, sizeof(detail)) ||
+	    !sqlparser_case_validate_name_views(json_object_get(patch_json, "name_views"), detail, sizeof(detail))) {
 		goto invalid_patch;
 	}
 	batch = json_object_get(patch_json, "batch");
@@ -1168,7 +1280,7 @@ static int sqlparser_case_run_patch(
 		json_array_foreach(batch, item_index, member) {
 			if (json_object_get(member, "deparse") != NULL ||
 			    json_object_get(member, "bind_occurrences") != NULL ||
-			    json_object_get(member, "literal_types") != NULL) {
+			    json_object_get(member, "literal_types") != NULL || json_object_get(member, "name_views") != NULL) {
 				(void)snprintf(detail, sizeof(detail), "batch expectations belong to the batch, not a member");
 				goto invalid_patch;
 			}
@@ -1313,7 +1425,8 @@ static int sqlparser_case_run_patch(
 	if (!sqlparser_case_check_literal_types(handle,
 		    json_object_get(patch_json, "literal_types"), detail, sizeof(detail)) ||
 	    !sqlparser_case_check_literal_types(roundtrip,
-		    json_object_get(patch_json, "literal_types"), detail, sizeof(detail))) {
+		    json_object_get(patch_json, "literal_types"), detail, sizeof(detail)) ||
+	    !sqlparser_case_check_name_views(handle, roundtrip, json_object_get(patch_json, "name_views"), detail, sizeof(detail))) {
 		goto fail;
 	}
 
@@ -1565,7 +1678,8 @@ static int sqlparser_case_run_one(
 		}
 	}
 	if (!sqlparser_case_check_literal_types(handle,
-		    json_object_get(item, "literal_types"), detail, sizeof(detail))) {
+		    json_object_get(item, "literal_types"), detail, sizeof(detail)) ||
+	    !sqlparser_case_check_name_views(handle, NULL, json_object_get(item, "name_views"), detail, sizeof(detail))) {
 		sqlparser_case_report_failure(stats, &context, SQLPARSER_CASE_STAGE_VIEW,
 			SIZE_MAX, NULL, NULL, detail);
 		case_failed = 1;

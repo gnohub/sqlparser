@@ -29,6 +29,7 @@ static int same(const char *a, const char *b)
 static void same_view(const sqlparser_name_view_t *a, const sqlparser_name_view_t *b)
 {
     CHECK(a->value == b->value && same(a->owner_type, b->owner_type) && same(a->field_name, b->field_name));
+    CHECK(a->quoted_identifier == b->quoted_identifier);
     CHECK(a->value && a->value[0] && a->owner_type && a->field_name);
     records++;
 }
@@ -489,7 +490,7 @@ static void corpora(const char *directory)
         }
         fprintf(stderr, "CORPUS|%s|%zu\n", files[f], json_array_size(items)); json_decref(root);
     }
-    CHECK(inputs == 4166U && overrides == 7U);
+    CHECK(inputs == 4251U && overrides == 7U);
 }
 
 /* Parent-requested focused boundary additions. Malformed-array rejection uses

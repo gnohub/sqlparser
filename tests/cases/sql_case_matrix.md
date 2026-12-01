@@ -2,6 +2,14 @@
 
 本文件记录 `tests/cases/sql_batch_input.json` 覆盖的回归用例。对每条 final 用例，runner 验证未修改 SQL 的反解析结果与输入逐字节一致、实际 View 与期望 JSON 结构相等，并独立执行每个 patch 检查项；含 `batch` 的检查项一次提交其全部成员。patch 后 SQL 必须与 `patch.deparse` 逐字节一致，重新解析后再次反解析仍须一致，且 patch handle 与重新解析 handle 的 View 输出必须一致。用例提供 `bind_occurrences` 时，runner 还会对原 SQL 及每个 patch 后 SQL 的 `position`、`kind`、`key` 和原始 `sql` 逐项精确校验，重复 key 不合并，`position` 按整段 SQL 连续编号。
 
+## 通用名称的定界符
+
+13 个方言夹具包含 85 条 `*-name-quote-*` 正例和 38 项独立名称 patch 检查，覆盖索引名、保存点名及同句内相同拼写的字段；预备语句、游标和通知频道按相应方言语法覆盖。SQL Server 的游标与 PostgreSQL 的预备语句不混用；MySQL 及达梦预处理后仅暴露内部名称的语句不在本组范围内。
+
+`name_views` 按语句排列，每项断言指定名称索引、`owner_type`、`field_name`、解码后的 `value` 和布尔值 `quoted_identifier`。只为 SQL 中实际出现的名称指定索引；空列表要求该语句没有名称，例如 `CLOSE ALL`，区别于 `CLOSE "ALL"`。单项、批量和 selector 读法须一致。名称 patch 还在改写 handle 和重新解析的 handle 上分别校验；原有 View 和反解析断言保持不变。
+
+语法参考：[PostgreSQL 游标](https://www.postgresql.org/docs/17/sql-close.html)、[SQL Server 游标](https://learn.microsoft.com/en-us/sql/t-sql/language-elements/deallocate-transact-sql)、[MySQL 保存点](https://dev.mysql.com/doc/refman/8.4/en/savepoint.html)、[Oracle 保存点](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SAVEPOINT.html)、[达梦保存点](https://eco.dameng.com/document/dm/zh-cn/pm/consistency-concurrency.html)、[Vastbase G100 PG 通知](https://docs.vastdata.com.cn/zh_CN/VastbaseG100/V3.0.8/1/34c7fe1573c54efb93fce7d8e159ef21)、[KingbaseES SQL 参考](https://help.kingbase.com.cn/v8/development/sql-plsql/sql/index.html)及[SQL Server 模式游标](https://help.kingbase.com.cn/v9.4.12/development/application-develop-guide/reference/sqlserver/language_elements/cursor/overview.html)。
+
 ## 字面量字符串类型读写合同
 
 13 个现有 JSON 夹具包含 73 条 `*-literal-type-*` 正例和 284 个独立 typed literal patch 检查，并为 336 条既有用例补充类型读取断言。

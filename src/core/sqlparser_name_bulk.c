@@ -9,7 +9,7 @@ typedef struct {
 	sqlparser_name_view_t *views;
 	size_t capacity;
 	size_t seen;
-	sqlparser_error_t *error;
+	sqlparser_name_read_t read;
 } sqlparser_bulk_names_t;
 
 /* Same immutable-schema guard and textual fallback as the ordinal walker.
@@ -48,12 +48,14 @@ static sqlparser_status_t sqlparser_bulk_name_atom(
 	    !sqlparser_name_atom_is_identifier(message, context, descriptor, field))
 		return SQLPARSER_STATUS_OK;
 	if (bulk->seen == SIZE_MAX) {
-		sqlparser_error_set_message(bulk->error, SQLPARSER_STATUS_RESOURCE_LIMIT,
+		sqlparser_error_set_message(bulk->read.error, SQLPARSER_STATUS_RESOURCE_LIMIT,
 			"name count is too large");
 		return SQLPARSER_STATUS_RESOURCE_LIMIT;
 	}
 	if (bulk->seen < bulk->capacity) {
 		sqlparser_name_view_t *view = &bulk->views[bulk->seen];
+		sqlparser_status_t status = sqlparser_name_view_quote(&bulk->read, message, context, slot, view);
+		if (status != SQLPARSER_STATUS_OK) return status;
 		view->owner_type = owner_type;
 		view->field_name = field_name;
 		view->value = *slot;
@@ -141,7 +143,7 @@ visit_message:
 	}
 	return SQLPARSER_STATUS_OK;
 invalid_array:
-	sqlparser_error_set_message(bulk->error, SQLPARSER_STATUS_INTERNAL_ERROR,
+	sqlparser_error_set_message(bulk->read.error, SQLPARSER_STATUS_INTERNAL_ERROR,
 		"name traversal encountered a missing repeated field array");
 	return SQLPARSER_STATUS_INTERNAL_ERROR;
 }
@@ -176,7 +178,7 @@ sqlparser_status_t sqlparser_statement_names(
 	bulk.views = caller_views;
 	bulk.capacity = capacity;
 	bulk.seen = 0U;
-	bulk.error = out_error;
+	bulk.read = (sqlparser_name_read_t){.handle = handle, .error = out_error, .statement_index = statement_index};
 	status = sqlparser_bulk_name_walk((ProtobufCMessage *)statement, NULL, &bulk);
 	if (status != SQLPARSER_STATUS_OK) return status;
 	*out_count = bulk.seen;
